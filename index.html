@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Конспект-Конструктор v2.0 — ИИ-подготовка к лекциям и семинарам</title>
+  <title>Конспект-Конструктор (v3.0) — ИИ-подготовка к лекциям и семинарам</title>
   <!-- PDF.js для точного извлечения текста из многостраничных PDF (с встроенным офлайн-фолбэком) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
@@ -21,6 +21,7 @@
       --accent-light: #e6f6f4;
       --warn: #b45309;
       --warn-light: #fef3c7;
+      --warn-border: #fcd34d;
       --danger: #b91c1c;
       --danger-light: #fee2e2;
       --radius: 12px;
@@ -51,7 +52,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 20px 24px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       box-shadow: var(--shadow);
       display: flex;
       flex-wrap: wrap;
@@ -65,6 +66,7 @@
       font-weight: 700;
       color: var(--text);
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 10px;
     }
@@ -74,13 +76,13 @@
       font-weight: 600;
       background: var(--primary-light);
       color: var(--primary);
-      padding: 3px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
     }
 
     .brand p {
-      color: var(--text-muted);
       font-size: 0.9rem;
+      color: var(--text-muted);
       margin-top: 4px;
     }
 
@@ -112,7 +114,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       align-items: center;
     }
 
@@ -131,9 +133,14 @@
       gap: 6px;
     }
 
-    .btn:hover {
+    .btn:hover:not(:disabled) {
       background: var(--surface-alt);
       border-color: #bcc8dc;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .btn-primary {
@@ -142,7 +149,7 @@
       border-color: var(--primary);
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       background: var(--primary-hover);
       border-color: var(--primary-hover);
     }
@@ -153,8 +160,9 @@
       border-color: var(--accent);
     }
 
-    .btn-accent:hover {
+    .btn-accent:hover:not(:disabled) {
       background: #0b5c56;
+      border-color: #0b5c56;
     }
 
     .grid {
@@ -188,6 +196,7 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+      color: var(--text);
     }
 
     .hint {
@@ -204,7 +213,10 @@
       color: var(--text);
     }
 
-    textarea, input[type="text"], input[type="password"], select {
+    textarea,
+    input[type="text"],
+    input[type="password"],
+    select {
       width: 100%;
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -213,10 +225,13 @@
       font-size: 0.9rem;
       color: var(--text);
       background: var(--surface);
-      transition: border-color 0.15s;
+      transition: border-color 0.15s ease;
     }
 
-    textarea:focus, input:focus, select:focus {
+    textarea:focus,
+    input[type="text"]:focus,
+    input[type="password"]:focus,
+    select:focus {
       outline: none;
       border-color: var(--primary);
     }
@@ -230,14 +245,15 @@
       border: 2px dashed #b9c7e2;
       background: var(--surface-alt);
       border-radius: 10px;
-      padding: 14px 16px;
+      padding: 16px;
       text-align: center;
       cursor: pointer;
       transition: all 0.15s ease;
       margin-bottom: 12px;
     }
 
-    .drop-zone:hover, .drop-zone.dragover {
+    .drop-zone:hover,
+    .drop-zone.dragover {
       border-color: var(--primary);
       background: var(--primary-light);
     }
@@ -246,10 +262,11 @@
       display: block;
       font-size: 0.92rem;
       color: var(--primary);
-      margin-bottom: 3px;
+      margin-bottom: 4px;
     }
 
     .drop-zone span {
+      display: block;
       font-size: 0.78rem;
       color: var(--text-muted);
     }
@@ -272,6 +289,14 @@
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 600;
+      max-width: 100%;
+    }
+
+    .file-chip-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 260px;
     }
 
     .file-chip button {
@@ -280,8 +305,9 @@
       color: var(--primary);
       font-weight: 700;
       cursor: pointer;
-      font-size: 0.95rem;
+      font-size: 1rem;
       line-height: 1;
+      padding: 0 2px;
     }
 
     .counter-row {
@@ -295,16 +321,32 @@
       font-size: 0.78rem;
       color: var(--text-muted);
       background: var(--surface-alt);
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 6px;
       border: 1px solid var(--border);
+      font-weight: 600;
     }
 
     .counter.warn {
       background: var(--warn-light);
       color: var(--warn);
-      border-color: #fcd34d;
-      font-weight: 600;
+      border-color: var(--warn-border);
+    }
+
+    .long-doc-banner {
+      display: none;
+      background: var(--warn-light);
+      color: var(--warn);
+      border: 1px solid var(--warn-border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+
+    .long-doc-banner.visible {
+      display: block;
     }
 
     .slider-group {
@@ -320,10 +362,12 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .slider-val {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
       color: var(--primary);
       background: var(--primary-light);
@@ -343,6 +387,7 @@
       font-size: 0.76rem;
       color: var(--text-muted);
       margin-top: 4px;
+      gap: 4px;
     }
 
     .slider-desc {
@@ -378,12 +423,18 @@
       user-select: none;
     }
 
+    .toggle-item.highlight {
+      border-color: #99d5cf;
+      background: var(--accent-light);
+    }
+
     .toggle-item input[type="checkbox"] {
       margin-top: 3px;
       width: 16px;
       height: 16px;
       accent-color: var(--primary);
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .toggle-text strong {
@@ -393,9 +444,9 @@
     }
 
     .toggle-text span {
+      display: block;
       font-size: 0.76rem;
       color: var(--text-muted);
-      display: block;
     }
 
     .tabs {
@@ -411,7 +462,7 @@
       border: none;
       border-bottom: 2px solid transparent;
       padding: 8px 12px;
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       font-weight: 600;
       color: var(--text-muted);
       cursor: pointer;
@@ -434,64 +485,15 @@
       background: #141b29;
       color: #e6edf7;
       font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
-      font-size: 0.83rem;
+      font-size: 0.82rem;
       padding: 14px;
       border-radius: 8px;
       white-space: pre-wrap;
       word-break: break-word;
       max-height: 360px;
       overflow-y: auto;
-      line-height: 1.45;
+      line-height: 1.48;
       margin-bottom: 12px;
-    }
-
-    .links-section {
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-
-    .links-group-title {
-      font-size: 0.76rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-      margin-top: 8px;
-    }
-
-    .service-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-    }
-
-    .service-link {
-      text-decoration: none;
-      font-size: 0.81rem;
-      font-weight: 600;
-      padding: 6px 11px;
-      border-radius: 7px;
-      background: var(--primary-light);
-      color: var(--primary);
-      border: 1px solid #c9d9ff;
-      transition: all 0.15s;
-    }
-
-    .service-link:hover {
-      background: #dce7ff;
-      transform: translateY(-1px);
-    }
-
-    .service-link.intl {
-      background: #f1f5f9;
-      color: #1e293b;
-      border-color: #cbd5e1;
-    }
-
-    .service-link.intl:hover {
-      background: #e2e8f0;
     }
 
     .conn-box {
@@ -509,12 +511,19 @@
       margin-top: 8px;
     }
 
+    @media (max-width: 560px) {
+      .conn-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .status-msg {
       margin-top: 10px;
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-radius: 8px;
       font-size: 0.84rem;
       display: none;
+      line-height: 1.4;
     }
 
     .status-msg.info {
@@ -527,12 +536,67 @@
       display: block;
       background: var(--warn-light);
       color: var(--warn);
+      border: 1px solid var(--warn-border);
     }
 
     .status-msg.ok {
       display: block;
       background: var(--accent-light);
       color: var(--accent);
+    }
+
+    .status-msg.err {
+      display: block;
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
+    .links-section {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .links-group-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      margin-top: 10px;
+    }
+
+    .service-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .service-link {
+      text-decoration: none;
+      font-size: 0.81rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 7px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid #c9d9ff;
+      transition: background 0.15s ease;
+    }
+
+    .service-link:hover {
+      background: #dce7ff;
+    }
+
+    .service-link.intl {
+      background: #f1f5f9;
+      color: #1e293b;
+      border-color: #cbd5e1;
+    }
+
+    .service-link.intl:hover {
+      background: #e2e8f0;
     }
 
     .rendered-output {
@@ -546,14 +610,25 @@
       font-size: 0.92rem;
     }
 
-    .rendered-output h2, .rendered-output h3 {
+    .rendered-output h2,
+    .rendered-output h3 {
       margin: 12px 0 6px;
       color: var(--text);
     }
 
-    .rendered-output ul {
-      padding-left: 20px;
+    .rendered-output h2:first-child,
+    .rendered-output h3:first-child {
+      margin-top: 0;
+    }
+
+    .rendered-output ul,
+    .rendered-output ol {
+      padding-left: 22px;
       margin: 6px 0;
+    }
+
+    .rendered-output li {
+      margin-bottom: 3px;
     }
 
     .rendered-output table {
@@ -561,13 +636,15 @@
       border-collapse: collapse;
       margin: 10px 0;
       font-size: 0.85rem;
-      background: #fff;
+      background: #ffffff;
     }
 
-    .rendered-output th, .rendered-output td {
+    .rendered-output th,
+    .rendered-output td {
       border: 1px solid var(--border);
       padding: 7px 10px;
       text-align: left;
+      vertical-align: top;
     }
 
     .rendered-output th {
@@ -575,1030 +652,1406 @@
       font-weight: 700;
     }
 
+    .rendered-output code {
+      background: #e9eef8;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.86em;
+    }
+
+    .trainer-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .sync-badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .sync-badge.ready {
+      background: var(--accent-light);
+      color: var(--accent);
+      border-color: #99d5cf;
+    }
+
     .security-note {
       font-size: 0.78rem;
       color: var(--text-muted);
-      margin-top: 10px;
+      margin-top: 12px;
+      line-height: 1.4;
     }
 
     @media print {
-      body { background: #fff; padding: 0; }
-      header, .toolbar, .left-col, .tabs, .no-print { display: none !important; }
-      .grid { display: block; }
-      .card { box-shadow: none; border: none; padding: 0; }
-      .rendered-output { max-height: none; border: none; padding: 0; }
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      header, .toolbar, .left-col, .tabs, .no-print {
+        display: none !important;
+      }
+      .grid {
+        display: block;
+      }
+      .card {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+      }
+      .rendered-output {
+        max-height: none;
+        border: none;
+        background: #ffffff;
+        padding: 0;
+      }
     }
   </style>
 </head>
 <body>
-<div class="container">
-  <header>
-    <div class="brand">
-      <h1>Конспект-Конструктор <span class="badge">v2.0 · Мультиформатный парсер</span></h1>
-      <p>Локальное чтение PDF, DOCX, PPTX, XLSX, RTF, TXT/MD + гибкая упаковка под семинар и экзамен</p>
-    </div>
-    <div class="pipeline-steps">
-      <span class="step-pill">1. Парсинг файлов (PDF / Word / PPTX)</span>
-      <span>→</span>
-      <span class="step-pill active">2. Конструктор выжимки (Web-пульт)</span>
-      <span>→</span>
-      <span class="step-pill">3. ИИ-экзаменатор к семинару</span>
-    </div>
-  </header>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Конспект-Конструктор <span class="badge">v3.0 · Финальная версия</span></h1>
+        <p>Мультиформатный локальный парсер, защита длинного контекста, кванторы и ИИ-экзаменатор</p>
+      </div>
+      <div class="pipeline-steps">
+        <span class="step-pill">1. Парсинг файлов</span>
+        <span>→</span>
+        <span class="step-pill active">2. Конструктор промпта</span>
+        <span>→</span>
+        <span class="step-pill">3. ИИ-экзаменатор</span>
+      </div>
+    </header>
 
-  <div class="toolbar">
-    <button class="btn btn-primary" onclick="loadExample('history')">Пример: История (семинар)</button>
-    <button class="btn btn-accent" onclick="loadExample('math')">Пример: Матанализ и кванторы</button>
-    <button class="btn" onclick="clearAll()">Очистить всё</button>
+    <div class="toolbar">
+      <button type="button" class="btn btn-primary" onclick="loadExample('history')">История — реформы Александра II</button>
+      <button type="button" class="btn btn-accent" onclick="loadExample('math')">Матанализ — предел последовательности</button>
+      <button type="button" class="btn" onclick="clearAll()">Очистить всё</button>
+    </div>
+
+    <div class="grid">
+      <!-- ЛЕВАЯ КОЛОНКА: ИСТОЧНИКИ И НАСТРОЙКИ -->
+      <div class="left-col">
+        <div class="card">
+          <div class="card-title">
+            <span>1. Исходные материалы и вопросы семинара</span>
+            <div class="counter-row">
+              <span class="counter" id="charCounter">0 симв. (~0 токенов)</span>
+              <span class="counter warn" id="longDocBadge" style="display:none;">&gt; 12 000 симв.: обход по разделам</span>
+            </div>
+          </div>
+
+          <div class="drop-zone" id="dropZone" role="button" tabindex="0" onclick="document.getElementById('fileInput').click()">
+            <strong>Перетащите файлы сюда или нажмите для выбора (можно несколько сразу)</strong>
+            <span>Форматы: PDF, DOCX, PPTX, XLSX, RTF, HTML, MD, CSV, TXT · локальная обработка в браузере (UTF-8 / Windows-1251)</span>
+            <input type="file" id="fileInput" multiple accept=".pdf,.docx,.pptx,.xlsx,.rtf,.html,.htm,.md,.csv,.txt" style="display:none;">
+          </div>
+
+          <div id="fileStatus" class="status-msg" style="margin-bottom:10px;"></div>
+          <div class="file-chips" id="fileChips"></div>
+
+          <div id="longDocBanner" class="long-doc-banner">
+            <strong>Большой объём текста (&gt; 12 000 символов):</strong> в промпт автоматически добавлено правило равномерного обхода всех разделов, слайдов и источников для защиты от эффекта «потерянной середины». Если выбранная нейросеть имеет небольшое контекстное окно, разбейте материал на 2–3 части.
+          </div>
+
+          <label for="sourceText">Текст лекции / источников (можно редактировать вручную):</label>
+          <textarea id="sourceText" placeholder="Перетащите учебные файлы выше или вставьте текст лекции вручную..." oninput="updateAll()"></textarea>
+
+          <div style="margin-top: 12px;">
+            <label for="seminarQuestions">Вопросы к семинару (по одному на строку, необязательно):</label>
+            <textarea id="seminarQuestions" style="min-height: 82px;" placeholder="1. В чём заключались причины...&#10;2. Сравните подходы..." oninput="updateAll()"></textarea>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">2. Пульт настройки конспекта</div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <label for="detailSlider" style="margin:0;">Подробность выжимки</label>
+              <span class="slider-val" id="detailLabel">Средне (450–700 слов)</span>
+            </div>
+            <input type="range" id="detailSlider" min="1" max="3" value="2" oninput="updateAll()">
+            <div class="slider-ticks">
+              <span>Кратко (250–300)</span>
+              <span>Средне (450–700)</span>
+              <span>Подробно (800–1200)</span>
+            </div>
+            <div class="slider-desc" id="detailDesc"></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <label for="levelSlider" style="margin:0;">Уровень объяснения</label>
+              <span class="slider-val" id="levelLabel">Студенческий</span>
+            </div>
+            <input type="range" id="levelSlider" min="1" max="3" value="2" oninput="updateAll()">
+            <div class="slider-ticks">
+              <span>На пальцах (аналогии)</span>
+              <span>Студенческий</span>
+              <span>Академический</span>
+            </div>
+            <div class="slider-desc" id="levelDesc"></div>
+          </div>
+
+          <label>Модули структуры, точности и проверки:</label>
+          <div class="toggles-grid">
+            <label class="toggle-item">
+              <input type="checkbox" id="optTables" checked onchange="updateAll()">
+              <div class="toggle-text">
+                <strong>Наглядные таблицы</strong>
+                <span>Сравнения, этапы и свойства в Markdown</span>
+              </div>
+            </label>
+
+            <label class="toggle-item">
+              <input type="checkbox" id="optExamples" checked onchange="updateAll()">
+              <div class="toggle-text">
+                <strong>Примеры</strong>
+                <span>По 1 конкретному примеру на тезис</span>
+              </div>
+            </label>
+
+            <label class="toggle-item highlight">
+              <input type="checkbox" id="optProofs" onchange="updateAll()">
+              <div class="toggle-text">
+                <strong>Доказательства и кванторы</strong>
+                <span>Сохраняет ∀, ∃ и шаги вывода даже «на пальцах»</span>
+              </div>
+            </label>
+
+            <label class="toggle-item">
+              <input type="checkbox" id="optDates" checked onchange="updateAll()">
+              <div class="toggle-text">
+                <strong>Даты и термины</strong>
+                <span>Отдельный словарь понятий и хронологии</span>
+              </div>
+            </label>
+
+            <label class="toggle-item">
+              <input type="checkbox" id="optSeminar" checked onchange="updateAll()">
+              <div class="toggle-text">
+                <strong>Разбор вопросов семинара</strong>
+                <span>Опорный план ответа на каждый вопрос</span>
+              </div>
+            </label>
+
+            <label class="toggle-item">
+              <input type="checkbox" id="optStrict" checked onchange="updateAll()">
+              <div class="toggle-text">
+                <strong>Строго по источнику</strong>
+                <span>Запрет добавлять факты вне загруженного текста</span>
+              </div>
+            </label>
+          </div>
+
+          <label for="extraWish">Индивидуальное пожелание (необязательно):</label>
+          <input type="text" id="extraWish" placeholder="Например: выдели спорные точки зрения / добавь геометрический смысл..." oninput="updateAll()">
+        </div>
+      </div>
+
+      <!-- ПРАВАЯ КОЛОНКА: РЕЗУЛЬТАТ И ЗАПУСК -->
+      <div class="right-col">
+        <div class="card">
+          <div class="tabs">
+            <button type="button" class="tab-btn active" onclick="switchTab('tabPrompt', this)">Шаг 2А: Промпт / Запуск</button>
+            <button type="button" class="tab-btn" onclick="switchTab('tabResult', this)">Шаг 2Б: Готовый конспект</button>
+            <button type="button" class="tab-btn" onclick="switchTab('tabTrainer', this)">Шаг 3: ИИ-экзаменатор</button>
+          </div>
+
+          <!-- ВКЛАДКА 2А -->
+          <div id="tabPrompt" class="tab-panel active">
+            <label for="runMode">Режим запуска нейросети:</label>
+            <select id="runMode" onchange="toggleConnBox()">
+              <option value="clipboard">1. Без ключей — скопировать промпт в любой чат</option>
+              <option value="ollama">2. Локальная модель Ollama (localhost:11434, офлайн)</option>
+              <option value="api">3. Прямой OpenAI-совместимый API (ключ не сохраняется в коде)</option>
+            </select>
+
+            <div id="ollamaBox" class="conn-box" style="display:none;">
+              <div class="hint" style="margin-bottom:6px;">Запрос идёт напрямую с вашего браузера в локальную Ollama без отправки данных в облако. При ошибке CORS разрешите источник через переменную <code>OLLAMA_ORIGINS</code>.</div>
+              <div class="conn-row">
+                <div>
+                  <label for="ollamaUrl">Адрес Ollama API</label>
+                  <input type="text" id="ollamaUrl" value="http://localhost:11434/api/chat">
+                </div>
+                <div>
+                  <label for="ollamaModel">Название модели</label>
+                  <input type="text" id="ollamaModel" value="qwen3:8b">
+                </div>
+              </div>
+            </div>
+
+            <div id="apiBox" class="conn-box" style="display:none;">
+              <div class="hint" style="margin-bottom:6px;">API-ключ не вшит в файл и не записывается в память браузера (<code>localStorage</code>) — он используется только для запроса в текущей вкладке.</div>
+              <div class="conn-row">
+                <div>
+                  <label for="apiUrl">Endpoint URL</label>
+                  <input type="text" id="apiUrl" value="https://openrouter.ai/api/v1/chat/completions">
+                </div>
+                <div>
+                  <label for="apiModel">Модель</label>
+                  <input type="text" id="apiModel" value="google/gemini-2.5-pro">
+                </div>
+              </div>
+              <div style="margin-top:8px;">
+                <label for="apiKey">API-ключ (Bearer token)</label>
+                <input type="password" id="apiKey" autocomplete="off" placeholder="sk-...">
+              </div>
+            </div>
+
+            <div style="margin-top:12px;">
+              <label>Скомпилированный структурированный промпт:</label>
+              <div class="prompt-box" id="compiledPrompt"></div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <button type="button" class="btn btn-primary" onclick="copyPrompt()">Скопировать промпт</button>
+              <button type="button" class="btn btn-accent" id="generateBtn" style="display:none;" onclick="runModel()">Сгенерировать конспект сейчас</button>
+            </div>
+
+            <div id="statusBox" class="status-msg"></div>
+
+            <div class="links-section">
+              <div class="links-group-title">Российские и доступные без VPN:</div>
+              <div class="service-links">
+                <a class="service-link" href="https://giga.chat" target="_blank" rel="noopener">GigaChat ↗</a>
+                <a class="service-link" href="https://alice.yandex.ru" target="_blank" rel="noopener">Алиса AI ↗</a>
+                <a class="service-link" href="https://chat.qwen.ai" target="_blank" rel="noopener">Qwen ↗</a>
+              </div>
+
+              <div class="links-group-title">Зарубежные сервисы:</div>
+              <div class="service-links">
+                <a class="service-link intl" href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT ↗</a>
+                <a class="service-link intl" href="https://gemini.google.com" target="_blank" rel="noopener">Gemini ↗</a>
+                <a class="service-link intl" href="https://claude.ai" target="_blank" rel="noopener">Claude ↗</a>
+                <a class="service-link intl" href="https://chat.deepseek.com" target="_blank" rel="noopener">DeepSeek ↗</a>
+                <a class="service-link intl" href="https://grok.com" target="_blank" rel="noopener">Grok ↗</a>
+              </div>
+            </div>
+
+            <p class="security-note">Гигиена данных: чтение PDF, DOCX, PPTX, XLSX, RTF, HTML, MD, CSV и TXT происходит локально в браузере (для многостраничных сжатых PDF используется библиотека PDF.js с офлайн-резервом). Старайтесь не отправлять чужие персональные данные и закрытые документы в публичные облачные чаты.</p>
+          </div>
+
+          <!-- ВКЛАДКА 2Б -->
+          <div id="tabResult" class="tab-panel">
+            <p class="hint no-print">Вставьте ответ нейросети в формате Markdown (либо он загрузится сюда автоматически при запуске через Ollama / API) — конструктор отформатирует заголовки, списки и таблицы.</p>
+            <textarea id="rawResultInput" class="no-print" style="min-height: 105px; margin-bottom: 10px;" placeholder="Вставьте сюда ответ нейросети (с #, **, списками и таблицами | ... |)..." oninput="renderMarkdownResult()"></textarea>
+
+            <div class="no-print" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+              <button type="button" class="btn btn-primary" onclick="downloadMarkdown()">Скачать в .md</button>
+              <button type="button" class="btn" onclick="window.print()">Печать / Сохранить в PDF</button>
+            </div>
+
+            <div class="rendered-output" id="renderedResult">
+              <span style="color: var(--text-muted);">Здесь появится отформатированный конспект...</span>
+            </div>
+          </div>
+
+          <!-- ВКЛАДКА 3 -->
+          <div id="tabTrainer" class="tab-panel">
+            <div class="trainer-meta">
+              <span class="hint" style="margin:0;">Системная инструкция для самопроверки перед семинаром:</span>
+              <span class="sync-badge" id="trainerSyncBadge">Ожидание конспекта из Шага 2Б</span>
+            </div>
+            <p class="hint">Скопируйте инструкцию ниже и вставьте в новый чат нейросети (или в конструктор ассистента). Готовый конспект из вкладки «Шаг 2Б» и вопросы семинара подставляются автоматически.</p>
+            <div class="prompt-box" id="trainerPrompt" style="max-height: 410px;"></div>
+            <button type="button" class="btn btn-primary" onclick="copyTrainerPrompt()">Скопировать инструкцию экзаменатора</button>
+            <div id="trainerStatus" class="status-msg"></div>
+
+            <div class="links-section">
+              <div class="links-group-title">Открыть новый чат для тренировки:</div>
+              <div class="service-links">
+                <a class="service-link" href="https://giga.chat" target="_blank" rel="noopener">GigaChat ↗</a>
+                <a class="service-link" href="https://alice.yandex.ru" target="_blank" rel="noopener">Алиса AI ↗</a>
+                <a class="service-link" href="https://chat.qwen.ai" target="_blank" rel="noopener">Qwen ↗</a>
+                <a class="service-link intl" href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT ↗</a>
+                <a class="service-link intl" href="https://gemini.google.com" target="_blank" rel="noopener">Gemini ↗</a>
+                <a class="service-link intl" href="https://claude.ai" target="_blank" rel="noopener">Claude ↗</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <div class="grid">
-    <!-- ЛЕВАЯ КОЛОНКА: ИСТОЧНИКИ И НАСТРОЙКИ -->
-    <div class="left-col">
-      <div class="card">
-        <div class="card-title">
-          <span>1. Исходные материалы и вопросы семинара</span>
-          <div class="counter-row">
-            <span class="counter" id="charCounter">0 симв. (~0 токенов)</span>
-            <span class="counter warn" id="longDocBadge" style="display:none;">Большой объём: вкл. режим по разделам</span>
-          </div>
-        </div>
-
-        <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
-          <strong>Перетащите файлы сюда или нажмите для выбора (можно несколько сразу)</strong>
-          <span>Поддерживаются: PDF (.pdf), Word (.docx), Презентации (.pptx), Таблицы (.xlsx, .csv), Текст (.txt, .md, .rtf, .html, .json)</span>
-          <input type="file" id="fileInput" multiple accept=".pdf,.docx,.pptx,.xlsx,.csv,.txt,.md,.rtf,.html,.htm,.json,.xml" style="display:none;">
-        </div>
-
-        <div id="fileStatus" class="status-msg" style="margin-bottom:10px;"></div>
-        <div class="file-chips" id="fileChips"></div>
-
-        <label for="sourceText">Извлечённый текст лекции / источников (можно редактировать вручную) *</label>
-        <textarea id="sourceText" placeholder="Загрузите файлы выше или вставьте сюда конспект лекции, статью, выписки из учебника..." oninput="updateAll()"></textarea>
-
-        <div style="margin-top:12px;">
-          <label for="seminarQuestions">Вопросы к семинару (по одному на строку, необязательно)</label>
-          <textarea id="seminarQuestions" style="min-height:78px;" placeholder="1. В чём заключались основные противоречия...&#10;2. Как оценивали реформу современники..." oninput="updateAll()"></textarea>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">2. Пульт настройки конспекта</div>
-
-        <div class="slider-group">
-          <div class="slider-header">
-            <label for="detailSlider" style="margin:0;">Подробность выжимки</label>
-            <span class="slider-val" id="detailLabel">Средне (оптимально)</span>
-          </div>
-          <input type="range" id="detailSlider" min="1" max="3" value="2" oninput="updateAll()">
-          <div class="slider-ticks">
-            <span>1. Кратко (за 5 мин)</span>
-            <span>2. Средне (тезисы + связи)</span>
-            <span>3. Подробно (глубокий разбор)</span>
-          </div>
-          <div class="slider-desc" id="detailDesc"></div>
-        </div>
-
-        <div class="slider-group">
-          <div class="slider-header">
-            <label for="levelSlider" style="margin:0;">Уровень объяснения и стиль</label>
-            <span class="slider-val" id="levelLabel">Студенческий (баланс)</span>
-          </div>
-          <input type="range" id="levelSlider" min="1" max="3" value="2" oninput="updateAll()">
-          <div class="slider-ticks">
-            <span>1. На пальцах (аналогии)</span>
-            <span>2. Студенческий (понятно + термины)</span>
-            <span>3. Академический (строгий)</span>
-          </div>
-          <div class="slider-desc" id="levelDesc"></div>
-        </div>
-
-        <label>Параметры структуры и сжатия информации:</label>
-        <div class="toggles-grid">
-          <label class="toggle-item">
-            <input type="checkbox" id="optTables" checked onchange="updateAll()">
-            <div class="toggle-text">
-              <strong>Наглядные таблицы</strong>
-              <span>Сравнения, даты, критерии, свойства</span>
-            </div>
-          </label>
-
-          <label class="toggle-item">
-            <input type="checkbox" id="optExamples" checked onchange="updateAll()">
-            <div class="toggle-text">
-              <strong>Понятные примеры</strong>
-              <span>По 1 конкретному кейсу на тезис</span>
-            </div>
-          </label>
-
-          <label class="toggle-item">
-            <input type="checkbox" id="optProofs" onchange="updateAll()">
-            <div class="toggle-text">
-              <strong>Доказательства и кванторы</strong>
-              <span>Запись через ∀, ∃ и шаги вывода</span>
-            </div>
-          </label>
-
-          <label class="toggle-item">
-            <input type="checkbox" id="optDates" checked onchange="updateAll()">
-            <div class="toggle-text">
-              <strong>Даты, имена и термины</strong>
-              <span>Словарь понятий и хронология</span>
-            </div>
-          </label>
-
-          <label class="toggle-item">
-            <input type="checkbox" id="optSeminar" checked onchange="updateAll()">
-            <div class="toggle-text">
-              <strong>Разбор вопросов семинара</strong>
-              <span>Опорные тезисы ответа на каждый вопрос</span>
-            </div>
-          </label>
-
-          <label class="toggle-item">
-            <input type="checkbox" id="optStrict" checked onchange="updateAll()">
-            <div class="toggle-text">
-              <strong>Строго по источнику</strong>
-              <span>Запрет выдумывать факты вне текста</span>
-            </div>
-          </label>
-        </div>
-
-        <label for="extraWish">Индивидуальное пожелание к конспекту (необязательно)</label>
-        <input type="text" id="extraWish" placeholder="Например: выдели спорные точки зрения историков / добавь геометрический смысл..." oninput="updateAll()">
-      </div>
-    </div>
-
-    <!-- ПРАВАЯ КОЛОНКА: РЕЗУЛЬТАТ И ЗАПУСК -->
-    <div class="right-col">
-      <div class="card">
-        <div class="tabs">
-          <button class="tab-btn active" onclick="switchTab('tabPrompt', this)">Шаг 2А: Промпт / Запуск ИИ</button>
-          <button class="tab-btn" onclick="switchTab('tabResult', this)">Шаг 2Б: Готовый конспект</button>
-          <button class="tab-btn" onclick="switchTab('tabTrainer', this)">Шаг 3: ИИ-экзаменатор</button>
-        </div>
-
-        <div id="tabPrompt" class="tab-panel active">
-          <label for="runMode">Способ запуска нейросети:</label>
-          <select id="runMode" onchange="toggleConnBox()">
-            <option value="clipboard">1. Без ключей — скопировать промпт в ChatGPT / Gemini / Claude / DeepSeek / Grok / GigaChat</option>
-            <option value="ollama">2. Локальная модель на ПК — Ollama (офлайн, конфиденциально)</option>
-            <option value="api">3. Прямой API-запрос (OpenAI-совместимый: OpenRouter / DeepSeek / LM Studio)</option>
-          </select>
-
-          <div id="ollamaBox" class="conn-box" style="display:none;">
-            <div class="hint" style="margin-bottom:4px;">Локальный запуск без передачи данных в облако (убедитесь, что Ollama запущена).</div>
-            <div class="conn-row">
-              <div>
-                <label for="ollamaUrl">Адрес Ollama</label>
-                <input type="text" id="ollamaUrl" value="http://localhost:11434/api/chat">
-              </div>
-              <div>
-                <label for="ollamaModel">Модель</label>
-                <input type="text" id="ollamaModel" value="qwen3:8b">
-              </div>
-            </div>
-          </div>
-
-          <div id="apiBox" class="conn-box" style="display:none;">
-            <div class="hint" style="margin-bottom:4px;">Ключ нигде не сохраняется и не вшит в код — используется только в текущей сессии браузера.</div>
-            <div class="conn-row">
-              <div>
-                <label for="apiUrl">Endpoint URL</label>
-                <input type="text" id="apiUrl" value="https://openrouter.ai/api/v1/chat/completions">
-              </div>
-              <div>
-                <label for="apiModel">Модель</label>
-                <input type="text" id="apiModel" value="google/gemini-2.5-pro">
-              </div>
-            </div>
-            <div style="margin-top:8px;">
-              <label for="apiKey">API-ключ (Bearer token)</label>
-              <input type="password" id="apiKey" placeholder="sk-...">
-            </div>
-          </div>
-
-          <div style="margin-top:12px;">
-            <label>Скомпилированный структурированный промпт:</label>
-            <div class="prompt-box" id="compiledPrompt"></div>
-          </div>
-
-          <div style="display:flex; flex-wrap:wrap; gap:10px;">
-            <button class="btn btn-primary" onclick="copyPrompt()">Скопировать промпт в буфер</button>
-            <button class="btn btn-accent" id="generateBtn" style="display:none;" onclick="runModel()">Сгенерировать конспект сейчас</button>
-          </div>
-
-          <div id="statusBox" class="status-msg"></div>
-
-          <div class="links-section">
-            <div class="links-group-title">Международные флагманы:</div>
-            <div class="service-links">
-              <a class="service-link intl" href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT ↗</a>
-              <a class="service-link intl" href="https://gemini.google.com" target="_blank" rel="noopener">Gemini ↗</a>
-              <a class="service-link intl" href="https://claude.ai" target="_blank" rel="noopener">Claude ↗</a>
-              <a class="service-link intl" href="https://chat.deepseek.com" target="_blank" rel="noopener">DeepSeek ↗</a>
-              <a class="service-link intl" href="https://grok.com" target="_blank" rel="noopener">Grok ↗</a>
-            </div>
-
-            <div class="links-group-title">Доступные без VPN / для сдачи по правилам ВШЭ:</div>
-            <div class="service-links">
-              <a class="service-link" href="https://giga.chat" target="_blank" rel="noopener">GigaChat ↗</a>
-              <a class="service-link" href="https://alice.yandex.ru" target="_blank" rel="noopener">Алиса AI ↗</a>
-              <a class="service-link" href="https://chat.qwen.ai" target="_blank" rel="noopener">Qwen Studio ↗</a>
-            </div>
-          </div>
-
-          <p class="security-note">Гигиена данных: все файлы (PDF, DOCX, PPTX, XLSX) обрабатываются локально в вашем браузере; не загружайте чужие персональные данные и материалы под NDA в публичные облачные сервисы.</p>
-        </div>
-
-        <div id="tabResult" class="tab-panel">
-          <p class="hint">
-            Вставьте ответ нейросети в окно ниже (или он появится здесь автоматически при запуске через API / Ollama) — конструктор оформит таблицы, заголовки и подготовит файл для скачивания или печати.
-          </p>
-          <textarea id="rawResultInput" style="min-height:95px; margin-bottom:10px;" placeholder="Вставьте сюда готовый ответ от ChatGPT / Gemini / Claude / DeepSeek / GigaChat..." oninput="renderMarkdownResult()"></textarea>
-
-          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;" class="no-print">
-            <button class="btn btn-primary" onclick="downloadMarkdown()">Скачать конспект (.md)</button>
-            <button class="btn" onclick="window.print()">Сохранить в PDF / Печать</button>
-          </div>
-
-          <div class="rendered-output" id="renderedResult">
-            <span style="color:var(--text-muted);">Здесь появится отформатированный конспект с таблицами и структурой...</span>
-          </div>
-        </div>
-
-        <div id="tabTrainer" class="tab-panel">
-          <p class="hint">
-            <strong>Этап 3 конвейера:</strong> скопируйте эту системную инструкцию в новый чат (или в конструктор ассистента Yandex AI Studio / GigaChat / Claude Projects) вместе с вашим готовым конспектом, чтобы пройти экспресс-проверку перед семинаром.
-          </p>
-          <div class="prompt-box" id="trainerPrompt"></div>
-          <button class="btn btn-primary" onclick="copyTrainerPrompt()">Скопировать инструкцию экзаменатора</button>
-          <div id="trainerStatus" class="status-msg"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<script>
-  if (window.pdfjsLib) {
-    window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-  }
-
-  let loadedFiles = [];
-
-  const detailConfigs = {
-    1: {
-      label: "1. Кратко (экспресс за 5 минут)",
-      desc: "Аннотация на 1 экран: главная мысль в 2 предложениях, 3–5 ключевых буллитов и мини-шпаргалка перед входом в аудиторию.",
-      instruction: "ОБЪЁМ И ПОДРОБНОСТЬ: Сделай максимально сжатую экспресс-выжимку (до 250–300 слов) для повторения за 5 минут до пары. Только главная суть, 3–5 ключевых тезисов и критически важные выводы без второстепенных деталей."
-    },
-    2: {
-      label: "2. Средне (оптимальный баланс)",
-      desc: "Структурный конспект на 1–1,5 страницы: логика темы, ключевые аргументы, причинно-следственные связи и основные выводы.",
-      instruction: "ОБЪЁМ И ПОДРОБНОСТЬ: Сделай сбалансированный структурный конспект средней подробности (450–700 слов). Раскрой логику темы, основные тезисы, причинно-следственные связи и ключевые аргументы."
-    },
-    3: {
-      label: "3. Подробно (глубокий разбор)",
-      desc: "Детальный разбор всех разделов источника, нюансов, исключений, аргументации и всех подвопросов семинара.",
-      instruction: "ОБЪЁМ И ПОДРОБНОСТЬ: Сделай исчерпывающий, глубокий разбор темы (800–1200 слов) со всеми смысловыми блоками, нюансами, оговорками, аргументацией сторон и детальным анализом."
+  <script>
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
-  };
 
-  const levelConfigs = {
-    1: {
-      label: "1. На пальцах (бытовые аналогии)",
-      desc: "Объяснение с нуля простым разговорным языком через жизненные аналогии; каждый сложный термин сразу расшифровывается.",
-      instruction: "УРОВЕНЬ ОБЪЯСНЕНИЯ: Объясняй максимально просто, «на пальцах», как первокурснику, который впервые видит тему. Используй понятные жизненные аналогии, короткие фразы, избегай канцелярита и сразу расшифровывай любой термин простыми словами."
-    },
-    2: {
-      label: "2. Студенческий (понятно + термины)",
-      desc: "Ясный учебный язык: корректная научная терминология сочетается с чёткими пояснениями без лишней академической тяжести.",
-      instruction: "УРОВЕНЬ ОБЪЯСНЕНИЯ: Используй ясный студенческий стиль: опирайся на корректную научную терминологию курса, но формулируй мысли чётко, структурно и доступно для уверенного ответа на семинаре."
-    },
-    3: {
-      label: "3. Академический (строгий научный)",
-      desc: "Строгий университетский уровень: точные формулировки, методологическая строгость, профессиональный понятийный аппарат.",
-      instruction: "УРОВЕНЬ ОБЪЯСНЕНИЯ: Используй строгий академический стиль и точный научный понятийный аппарат, сохраняя методологическую строгость формулировок первоисточника."
-    }
-  };
+    const LONG_DOC_THRESHOLD = 12000;
+    let loadedFiles = [];
+    let nextFileId = 1;
 
-  const examplesData = {
-    history: {
-      source: `Лекция: Великие реформы Александра II (1860–1870-е гг.).
+    const detailConfigs = {
+      1: {
+        label: "Кратко (250–300 слов)",
+        desc: "Сжатая шпаргалка на 1 экран: главная мысль и 3–5 ключевых тезисов перед входом на пару.",
+        instruction: "ОБЪЁМ И ПОДРОБНОСТЬ: Подготовь краткую экспресс-выжимку объёмом 250–300 слов. Оставь только суть, 3–5 главных тезисов и ключевые выводы без второстепенных деталей."
+      },
+      2: {
+        label: "Средне (450–700 слов)",
+        desc: "Сбалансированный конспект: логика темы, основные аргументы и причинно-следственные связи.",
+        instruction: "ОБЪЁМ И ПОДРОБНОСТЬ: Подготовь сбалансированный структурный конспект объёмом 450–700 слов. Раскрой логику темы, основные тезисы, аргументы и причинно-следственные связи."
+      },
+      3: {
+        label: "Подробно (800–1200 слов)",
+        desc: "Глубокий разбор всех смысловых блоков источника, нюансов, исключений и вопросов семинара.",
+        instruction: "ОБЪЁМ И ПОДРОБНОСТЬ: Подготовь подробный разбор темы объёмом 800–1200 слов со всеми смысловыми блоками, нюансами, оговорками и детальной аргументацией."
+      }
+    };
+
+    const levelConfigs = {
+      1: {
+        label: "На пальцах (аналогии)",
+        desc: "Максимально простое объяснение через жизненные аналогии с расшифровкой каждого термина.",
+        instruction: "УРОВЕНЬ ОБЪЯСНЕНИЯ: Объясняй просто, «на пальцах», через понятные жизненные аналогии. Избегай канцелярита и сразу расшифровывай сложные термины."
+      },
+      2: {
+        label: "Студенческий",
+        desc: "Понятный учебный стиль: точная терминология курса сочетается с ясными пояснениями.",
+        instruction: "УРОВЕНЬ ОБЪЯСНЕНИЯ: Используй ясный студенческий стиль — корректную терминологию предмета в сочетании с чёткими и понятными пояснениями для ответа на семинаре."
+      },
+      3: {
+        label: "Академический",
+        desc: "Строгий научный язык с сохранением точных формулировок и понятийного аппарата.",
+        instruction: "УРОВЕНЬ ОБЪЯСНЕНИЯ: Используй строгий академический стиль и точный научный понятийный аппарат первоисточника."
+      }
+    };
+
+    const examplesData = {
+      history: {
+        source: `Лекция: Великие реформы Александра II (1860–1870-е гг.).
 1. Крестьянская реформа 19 февраля 1861 г.: отмена крепостного права, получение крестьянами личной свободы и гражданских прав. Однако земля оставалась собственностью помещиков до заключения выкупной сделки (временнообязанное состояние). Крестьяне получили уменьшенные наделы («отрезки» в чернозёмных губерниях составляли до 20% прежней земли). Государство выплатило помещикам 80% выкупной суммы сразу, а крестьяне должны были выплачивать выкупные платежи в течение 49 лет под 6% годовых.
 2. Земская реформа 1864 г.: создание всесословных выборных органов местного самоуправления (земств) на уровне уездов и губерний. Выборы проходили по трём куриям (землевладельческой, городской и крестьянской) на основе имущественного ценза. Земства ведали местным хозяйством, школами, больницами и дорогами, но не имели политической власти.
 3. Судебная реформа 1864 г.: самая последовательная из реформ. Вводила бессословный суд, гласность и состязательность процесса, несменяемость судей, институт присяжных заседателей (для уголовных дел) и присяжных поверенных (адвокатуру). Ограничения: сохранялись волостные суды для крестьян и отдельные суды для духовенства и военных.`,
-      questions: `1. Почему условия Крестьянской реформы 1861 г. носили компромиссный характер и вызывали недовольство как крестьян, так и части дворянства?
-2. В чём заключались демократические принципы Судебной реформы 1864 г. и какие сословные пережитки в ней сохранились?
-3. Сравните полномочия и принцип формирования земств с дореформенной системой местного управления.`,
-      detail: 2,
-      level: 2,
-      tables: true,
-      examples: true,
-      proofs: false,
-      dates: true,
-      seminar: true,
-      strict: true,
-      wish: "Сделай сводную таблицу по трём реформам (дата, суть, прогрессивные черты, ограничения)."
-    },
-    math: {
-      source: `Тема: Предел числовой последовательности и фундаментальные свойства.
-Определение (по Коши): Число A называется пределом числовой последовательности {x_n} при n → ∞ (обозначается lim_{n→∞} x_n = A), если для любого сколь угодно малого положительного числа ε > 0 найдётся такой номер N(ε) ∈ ℕ, что для всех номеров n > N выполняется неравенство |x_n - A| < ε.
+        questions: `1. Почему условия Крестьянской реформы 1861 г. носили компромиссный характер?
+2. В чём заключались демократические принципы Судебной реформы 1864 г. и какие ограничения сохранились?
+3. Какие задачи решали земства и по какому принципу проходили выборы?`,
+        detail: 2,
+        level: 2,
+        tables: true,
+        examples: true,
+        proofs: false,
+        dates: true,
+        seminar: true,
+        strict: true,
+        wish: "Сделай сводную таблицу по трём реформам: дата, суть, прогрессивные черты, ограничения."
+      },
+      math: {
+        source: `Тема: Предел числовой последовательности.
+Определение (по Коши): Число A называется пределом числовой последовательности {x_n} при n -> ∞, если для любого сколь угодно малого ε > 0 найдётся такой номер N(ε) ∈ ℕ, что для всех номеров n > N выполняется неравенство |x_n - A| < ε.
 Запись кванторами: ∀ε > 0 ∃N(ε) ∈ ℕ ∀n > N : |x_n - A| < ε.
 Отрицание предела: ∃ε > 0 ∀N ∈ ℕ ∃n > N : |x_n - A| ≥ ε.
 Теорема о единственности предела: Сходящаяся последовательность имеет только один предел.
-Идея доказательства (от противного): Пусть lim x_n = A и lim x_n = B, причём A ≠ B. Возьмём ε = |A - B| / 2 > 0. По определению предела найдутся N1 (для A) и N2 (для B). Выберем N = max(N1, N2). Тогда при n > N по неравенству треугольника: |A - B| = |(A - x_n) + (x_n - B)| ≤ |x_n - A| + |x_n - B| < ε + ε = 2ε = |A - B|. Получили противоречие: |A - B| < |A - B|.`,
-      questions: `1. Как геометрически интерпретировать ε-окрестность точки A в определении предела?
-2. Почему при доказательстве единственности предела выбирается именно ε = |A - B| / 2?
-3. Как построить отрицание определения предела с помощью кванторов?`,
-      detail: 3,
-      level: 1,
-      tables: true,
-      examples: true,
-      proofs: true,
-      dates: false,
-      seminar: true,
-      strict: true,
-      wish: "Сначала объясни суть ε-N игры простым языком на пальцах, а затем приведи строгую запись через кванторы и пошаговое доказательство."
+Идея доказательства (от противного): Пусть lim x_n = A и lim x_n = B, где A ≠ B. Положим ε = |A - B| / 2 > 0. Найдутся N1 (для A) и N2 (для B). Выберем N = max(N1, N2). Тогда при n > N по неравенству треугольника: |A - B| = |(A - x_n) + (x_n - B)| ≤ |x_n - A| + |x_n - B| < ε + ε = 2ε = |A - B|. Получено противоречие: |A - B| < |A - B|.`,
+        questions: `1. Как геометрически понять ε-окрестность точки A?
+2. Почему в доказательстве единственности берётся именно ε = |A - B| / 2?
+3. Как сформулировать отрицание того, что A является пределом с помощью кванторов?`,
+        detail: 3,
+        level: 1,
+        tables: true,
+        examples: true,
+        proofs: true,
+        dates: false,
+        seminar: true,
+        strict: true,
+        wish: "Сначала объясни суть ε–N игры простым языком на пальцах, затем приведи строгую запись через кванторы и пошаговое доказательство единственности."
+      }
+    };
+
+    function loadExample(key) {
+      loadedFiles = [];
+      renderFileChips();
+      const ex = examplesData[key];
+      document.getElementById("sourceText").value = ex.source;
+      document.getElementById("seminarQuestions").value = ex.questions;
+      document.getElementById("detailSlider").value = ex.detail;
+      document.getElementById("levelSlider").value = ex.level;
+      document.getElementById("optTables").checked = ex.tables;
+      document.getElementById("optExamples").checked = ex.examples;
+      document.getElementById("optProofs").checked = ex.proofs;
+      document.getElementById("optDates").checked = ex.dates;
+      document.getElementById("optSeminar").checked = ex.seminar;
+      document.getElementById("optStrict").checked = ex.strict;
+      document.getElementById("extraWish").value = ex.wish;
+      document.getElementById("fileStatus").className = "status-msg";
+      updateAll();
     }
-  };
 
-  function loadExample(type) {
-    loadedFiles = [];
-    renderFileChips();
-    const data = examplesData[type];
-    document.getElementById("sourceText").value = data.source;
-    document.getElementById("seminarQuestions").value = data.questions;
-    document.getElementById("detailSlider").value = data.detail;
-    document.getElementById("levelSlider").value = data.level;
-    document.getElementById("optTables").checked = data.tables;
-    document.getElementById("optExamples").checked = data.examples;
-    document.getElementById("optProofs").checked = data.proofs;
-    document.getElementById("optDates").checked = data.dates;
-    document.getElementById("optSeminar").checked = data.seminar;
-    document.getElementById("optStrict").checked = data.strict;
-    document.getElementById("extraWish").value = data.wish;
-    updateAll();
-  }
-
-  function clearAll() {
-    loadedFiles = [];
-    renderFileChips();
-    document.getElementById("sourceText").value = "";
-    document.getElementById("seminarQuestions").value = "";
-    document.getElementById("extraWish").value = "";
-    document.getElementById("rawResultInput").value = "";
-    document.getElementById("fileStatus").style.display = "none";
-    renderMarkdownResult();
-    updateAll();
-  }
-
-  const dropZone = document.getElementById("dropZone");
-  const fileInput = document.getElementById("fileInput");
-
-  dropZone.addEventListener("dragover", (e) => {
-    e.preventDefault();
-    dropZone.classList.add("dragover");
-  });
-
-  dropZone.addEventListener("dragleave", () => {
-    dropZone.classList.remove("dragover");
-  });
-
-  dropZone.addEventListener("drop", (e) => {
-    e.preventDefault();
-    dropZone.classList.remove("dragover");
-    if (e.dataTransfer.files && e.dataTransfer.files.length) {
-      handleFiles(e.dataTransfer.files);
+    function clearAll() {
+      loadedFiles = [];
+      renderFileChips();
+      document.getElementById("sourceText").value = "";
+      document.getElementById("seminarQuestions").value = "";
+      document.getElementById("extraWish").value = "";
+      document.getElementById("rawResultInput").value = "";
+      document.getElementById("fileStatus").className = "status-msg";
+      document.getElementById("statusBox").className = "status-msg";
+      document.getElementById("trainerStatus").className = "status-msg";
+      renderMarkdownResult();
+      updateAll();
     }
-  });
 
-  fileInput.addEventListener("change", (e) => {
-    if (e.target.files && e.target.files.length) {
-      handleFiles(e.target.files);
-      fileInput.value = "";
-    }
-  });
+    // Drag-and-Drop и выбор файлов
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("fileInput");
 
-  async function handleFiles(fileList) {
-    showStatus("fileStatus", "Читаю и разбираю файлы локально в браузере...", "info");
-    let addedCount = 0;
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("dragover");
+    });
 
-    for (const file of fileList) {
-      try {
-        const extracted = await extractTextFromAnyFile(file);
-        if (!extracted || !extracted.trim()) {
-          showStatus(
-            "fileStatus",
-            `Файл «${file.name}» не содержит извлекаемого текстового слоя (возможно, это скан PDF или устаревший бинарный .doc). Сохраните как .docx или распознайте через Алису AI / GigaChat.`,
-            "warn"
-          );
+    dropZone.addEventListener("dragleave", () => {
+      dropZone.classList.remove("dragover");
+    });
+
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("dragover");
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        handleFiles(e.dataTransfer.files);
+      }
+    });
+
+    dropZone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+
+    fileInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files.length) {
+        handleFiles(e.target.files);
+        fileInput.value = "";
+      }
+    });
+
+    async function handleFiles(fileList) {
+      showStatus("fileStatus", "Читаю и разбираю файлы локально в браузере...", "info");
+
+      const currentText = document.getElementById("sourceText").value.trim();
+      if (loadedFiles.length === 0 && currentText) {
+        loadedFiles.push({
+          id: nextFileId++,
+          name: "Вставленный текст",
+          text: currentText,
+          encoding: "ручной ввод"
+        });
+      }
+
+      let addedCount = 0;
+      const warnings = [];
+
+      for (const file of fileList) {
+        const lower = file.name.toLowerCase();
+        if (lower.endsWith(".doc") || lower.endsWith(".ppt") || lower.endsWith(".xls")) {
+          warnings.push(`«${file.name}»: старый бинарный формат. Пересохраните в .docx / .pptx / .xlsx.`);
           continue;
         }
-        loadedFiles.push({
-          id: Date.now() + Math.random(),
-          name: file.name,
-          text: cleanExtractedText(extracted)
-        });
-        addedCount++;
-      } catch (err) {
-        showStatus("fileStatus", `Ошибка чтения «${file.name}»: ${err.message}`, "warn");
+        try {
+          const result = await extractTextFromAnyFile(file);
+          const cleaned = cleanExtractedText(result.text || "");
+          if (!cleaned) {
+            warnings.push(`«${file.name}»: текстовый слой не найден (возможно, это скан PDF без OCR).`);
+            continue;
+          }
+          loadedFiles.push({
+            id: nextFileId++,
+            name: file.name,
+            text: cleaned,
+            encoding: result.encoding || ""
+          });
+          addedCount++;
+        } catch (err) {
+          warnings.push(`«${file.name}»: ошибка чтения (${err.message}).`);
+        }
+      }
+
+      if (addedCount > 0) {
+        rebuildSourceFromFiles();
+        renderFileChips();
+      }
+
+      if (warnings.length > 0 && addedCount > 0) {
+        showStatus("fileStatus", `Добавлено файлов: ${addedCount}. Замечания: ${warnings.join(" ")}`, "warn");
+      } else if (warnings.length > 0) {
+        showStatus("fileStatus", warnings.join(" "), "warn");
+      } else if (addedCount > 0) {
+        showStatus("fileStatus", `Успешно обработано файлов: ${addedCount}. Материалы объединены с разделителями «=== ИСТОЧНИК N ===».`, "ok");
       }
     }
 
-    if (addedCount > 0) {
+    function removeLoadedFile(id) {
+      loadedFiles = loadedFiles.filter(f => f.id !== id);
       rebuildSourceFromFiles();
       renderFileChips();
-      showStatus("fileStatus", `Успешно обработано файлов: ${addedCount}. Текст объединен и структурирован по источникам.`, "ok");
-    }
-  }
-
-  function removeLoadedFile(id) {
-    loadedFiles = loadedFiles.filter(f => f.id !== id);
-    rebuildSourceFromFiles();
-    renderFileChips();
-  }
-
-  function renderFileChips() {
-    const container = document.getElementById("fileChips");
-    container.innerHTML = loadedFiles.map(f => `
-      <span class="file-chip">
-        <span>${escapeHtml(f.name)} (${f.text.length} симв.)</span>
-        <button type="button" title="Удалить файл" onclick="removeLoadedFile(${f.id})">×</button>
-      </span>
-    `).join("");
-  }
-
-  function rebuildSourceFromFiles() {
-    if (loadedFiles.length === 0) {
-      document.getElementById("sourceText").value = "";
-    } else {
-      const combined = loadedFiles.map((f, idx) =>
-        `=== ИСТОЧНИК ${idx + 1}: ${f.name} ===\n${f.text}`
-      ).join("\n\n");
-      document.getElementById("sourceText").value = combined;
-    }
-    updateAll();
-  }
-
-  function cleanExtractedText(str) {
-    return str
-      .replace(/\r\n/g, "\n")
-      .replace(/[ \t]+\n/g, "\n")
-      .replace(/\n{3,}/g, "\n\n")
-      .trim();
-  }
-
-  async function extractTextFromAnyFile(file) {
-    const name = file.name.toLowerCase();
-    const buffer = await file.arrayBuffer();
-
-    if (name.endsWith(".pdf")) {
-      return await extractPdfText(buffer);
-    }
-    if (name.endsWith(".docx") || name.endsWith(".odt")) {
-      return await extractDocxText(buffer);
-    }
-    if (name.endsWith(".pptx") || name.endsWith(".odp")) {
-      return await extractPptxText(buffer);
-    }
-    if (name.endsWith(".xlsx")) {
-      return await extractXlsxText(buffer);
-    }
-    if (name.endsWith(".rtf")) {
-      const raw = decodeSmartText(buffer);
-      return stripRtf(raw);
-    }
-    if (name.endsWith(".html") || name.endsWith(".htm")) {
-      const raw = decodeSmartText(buffer);
-      const doc = new DOMParser().parseFromString(raw, "text/html");
-      return doc.body ? doc.body.innerText : raw;
-    }
-    return decodeSmartText(buffer);
-  }
-
-  function decodeSmartText(buffer) {
-    const utf8 = new TextDecoder("utf-8", { fatal: false }).decode(buffer);
-    const badMatches = utf8.match(/\uFFFD/g);
-    if (badMatches && badMatches.length > 3) {
-      try {
-        return new TextDecoder("windows-1251").decode(buffer);
-      } catch (e) {
-        return utf8;
+      if (loadedFiles.length === 0) {
+        document.getElementById("fileStatus").className = "status-msg";
       }
     }
-    return utf8;
-  }
 
-  function stripRtf(rtf) {
-    const win1251 = new TextDecoder("windows-1251");
-    let text = rtf.replace(/\\'([0-9a-fA-F]{2})/g, (_, hex) => {
-      return win1251.decode(new Uint8Array([parseInt(hex, 16)]));
-    });
-    text = text
-      .replace(/\{\\(?:fonttbl|colortbl|stylesheet|info|pict|object)[^{}]*(?:\{[^{}]*\}[^{}]*)*\}/g, "")
-      .replace(/\\par[d]?/g, "\n")
-      .replace(/\\line/g, "\n")
-      .replace(/\\tab/g, "\t")
-      .replace(/\\[a-zA-Z]+-?\d* ?/g, "")
-      .replace(/[{}]/g, "");
-    return text;
-  }
-
-  async function extractPdfText(buffer) {
-    if (window.pdfjsLib) {
-      const loadingTask = window.pdfjsLib.getDocument({ data: buffer });
-      const pdf = await loadingTask.promise;
-      const pages = [];
-      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-        const page = await pdf.getPage(pageNum);
-        const content = await page.getTextContent();
-        let pageText = "";
-        let lastY = null;
-        for (const item of content.items) {
-          if (lastY !== null && Math.abs(item.transform[5] - lastY) > 5) {
-            pageText += "\n";
-          } else if (pageText && !pageText.endsWith(" ") && !pageText.endsWith("\n")) {
-            pageText += " ";
-          }
-          pageText += item.str;
-          lastY = item.transform[5];
-        }
-        if (pageText.trim()) {
-          pages.push(`--- Страница ${pageNum} ---\n${pageText.trim()}`);
-        }
-      }
-      return pages.join("\n\n");
+    function renderFileChips() {
+      const container = document.getElementById("fileChips");
+      container.innerHTML = loadedFiles.map((f, idx) => {
+        const meta = `${f.text.length.toLocaleString("ru-RU")} симв.${f.encoding ? " · " + f.encoding : ""}`;
+        return `
+          <span class="file-chip" title="${escapeHtml(f.name)}">
+            <span>#${idx + 1}</span>
+            <span class="file-chip-name">${escapeHtml(f.name)}</span>
+            <span style="opacity:0.75;">(${escapeHtml(meta)})</span>
+            <button type="button" aria-label="Удалить источник" onclick="removeLoadedFile(${f.id})">×</button>
+          </span>
+        `;
+      }).join("");
     }
 
-    const rawLatin = new TextDecoder("latin1").decode(buffer);
-    const chunks = [];
-    const litRegex = /\(([^()\\]{2,})\)\s*Tj/g;
-    let m;
-    while ((m = litRegex.exec(rawLatin)) !== null) {
-      chunks.push(m[1]);
-    }
-    return chunks.join(" ");
-  }
-
-  async function readZipEntries(buffer) {
-    const bytes = new Uint8Array(buffer);
-    const view = new DataView(buffer);
-
-    let eocdOffset = -1;
-    const minSearch = Math.max(0, bytes.length - 65560);
-    for (let i = bytes.length - 22; i >= minSearch; i--) {
-      if (view.getUint32(i, true) === 0x06054b50) {
-        eocdOffset = i;
-        break;
-      }
-    }
-    if (eocdOffset === -1) {
-      throw new Error("Некорректная структура Office-файла (ZIP EOCD не найден)");
-    }
-
-    const totalEntries = view.getUint16(eocdOffset + 10, true);
-    const cdOffset = view.getUint32(eocdOffset + 16, true);
-    const entries = new Map();
-    const utf8Decoder = new TextDecoder("utf-8");
-
-    let ptr = cdOffset;
-    for (let i = 0; i < totalEntries; i++) {
-      if (ptr + 46 > bytes.length || view.getUint32(ptr, true) !== 0x02014b50) break;
-      const method = view.getUint16(ptr + 10, true);
-      const compSize = view.getUint32(ptr + 20, true);
-      const nameLen = view.getUint16(ptr + 28, true);
-      const extraLen = view.getUint16(ptr + 30, true);
-      const commentLen = view.getUint16(ptr + 32, true);
-      const localHeaderOffset = view.getUint32(ptr + 42, true);
-
-      const fileName = utf8Decoder.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
-      entries.set(fileName, { method, compSize, localHeaderOffset });
-
-      ptr += 46 + nameLen + extraLen + commentLen;
-    }
-
-    async function getEntryText(fileName) {
-      const meta = entries.get(fileName);
-      if (!meta) return null;
-      const lOff = meta.localHeaderOffset;
-      if (view.getUint32(lOff, true) !== 0x04034b50) return null;
-      const lNameLen = view.getUint16(lOff + 26, true);
-      const lExtraLen = view.getUint16(lOff + 28, true);
-      const dataStart = lOff + 30 + lNameLen + lExtraLen;
-      const compData = bytes.subarray(dataStart, dataStart + meta.compSize);
-
-      let plainBytes;
-      if (meta.method === 0) {
-        plainBytes = compData;
-      } else if (meta.method === 8) {
-        const ds = new DecompressionStream("deflate-raw");
-        const stream = new Blob([compData]).stream().pipeThrough(ds);
-        const outBuf = await new Response(stream).arrayBuffer();
-        plainBytes = new Uint8Array(outBuf);
+    function rebuildSourceFromFiles() {
+      if (loadedFiles.length === 0) {
+        document.getElementById("sourceText").value = "";
       } else {
-        throw new Error("Неподдерживаемый метод сжатия ZIP: " + meta.method);
+        const combined = loadedFiles.map((f, idx) =>
+          `=== ИСТОЧНИК ${idx + 1}: ${f.name} ===\n${f.text}`
+        ).join("\n\n");
+        document.getElementById("sourceText").value = combined;
       }
-      return utf8Decoder.decode(plainBytes);
+      updateAll();
     }
 
-    return { entries, getEntryText };
-  }
+    function cleanExtractedText(str) {
+      return str
+        .replace(/\u0000/g, "")
+        .replace(/\r\n/g, "\n")
+        .replace(/\r/g, "\n")
+        .replace(/[ \t]+\n/g, "\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+    }
 
-  async function extractDocxText(buffer) {
-    const zip = await readZipEntries(buffer);
-    const xmlStr = await zip.getEntryText("word/document.xml");
-    if (!xmlStr) throw new Error("Внутри .docx не найден word/document.xml");
+    function decodeSmartText(buffer) {
+      const bytes = new Uint8Array(buffer);
+      if (bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) {
+        return { text: new TextDecoder("utf-8").decode(bytes.subarray(3)), encoding: "UTF-8 BOM" };
+      }
+      if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) {
+        return { text: new TextDecoder("utf-16le").decode(bytes.subarray(2)), encoding: "UTF-16LE" };
+      }
+      if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) {
+        return { text: new TextDecoder("utf-16be").decode(bytes.subarray(2)), encoding: "UTF-16BE" };
+      }
+      try {
+        const utf8 = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+        return { text: utf8, encoding: "UTF-8" };
+      } catch (e) {
+        try {
+          const win1251 = new TextDecoder("windows-1251").decode(bytes);
+          return { text: win1251, encoding: "Windows-1251" };
+        } catch (err) {
+          return { text: new TextDecoder("utf-8", { fatal: false }).decode(bytes), encoding: "UTF-8" };
+        }
+      }
+    }
 
-    const doc = new DOMParser().parseFromString(xmlStr, "application/xml");
-    const paragraphs = doc.getElementsByTagNameNS("*", "p");
-    const lines = [];
+    async function extractTextFromAnyFile(file) {
+      const name = file.name.toLowerCase();
+      const buffer = await file.arrayBuffer();
 
-    for (const p of paragraphs) {
-      const texts = p.getElementsByTagNameNS("*", "t");
+      if (name.endsWith(".pdf")) {
+        return { text: await extractPdfText(buffer), encoding: "PDF" };
+      }
+      if (name.endsWith(".docx")) {
+        return { text: await extractDocxText(buffer), encoding: "DOCX" };
+      }
+      if (name.endsWith(".pptx")) {
+        return { text: await extractPptxText(buffer), encoding: "PPTX" };
+      }
+      if (name.endsWith(".xlsx")) {
+        return { text: await extractXlsxText(buffer), encoding: "XLSX" };
+      }
+      if (name.endsWith(".rtf")) {
+        const raw = new TextDecoder("latin1").decode(buffer);
+        return { text: stripRtf(raw), encoding: "RTF" };
+      }
+      if (name.endsWith(".html") || name.endsWith(".htm")) {
+        const decoded = decodeSmartText(buffer);
+        const doc = new DOMParser().parseFromString(decoded.text, "text/html");
+        doc.querySelectorAll("script, style, noscript").forEach(el => el.remove());
+        const text = doc.body ? (doc.body.innerText || doc.body.textContent || "") : decoded.text;
+        return { text, encoding: decoded.encoding };
+      }
+      if (name.endsWith(".csv")) {
+        const decoded = decodeSmartText(buffer);
+        return { text: formatCsvAsTable(decoded.text), encoding: decoded.encoding };
+      }
+      // TXT, MD и остальные текстовые форматы
+      return decodeSmartText(buffer);
+    }
+
+    function formatCsvAsTable(csvText) {
+      const lines = csvText.split(/\r?\n/).filter(l => l.trim() !== "");
+      if (!lines.length) return "";
+      const sample = lines[0];
+      const semi = (sample.match(/;/g) || []).length;
+      const comma = (sample.match(/,/g) || []).length;
+      const tab = (sample.match(/\t/g) || []).length;
+      const sep = tab >= semi && tab >= comma && tab > 0 ? "\t" : (semi >= comma && semi > 0 ? ";" : ",");
+
+      function parseCsvLine(line, delimiter) {
+        const cells = [];
+        let cur = "";
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') {
+              cur += '"';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (ch === delimiter && !inQuotes) {
+            cells.push(cur.trim());
+            cur = "";
+          } else {
+            cur += ch;
+          }
+        }
+        cells.push(cur.trim());
+        return cells;
+      }
+
+      return lines.map(l => "| " + parseCsvLine(l, sep).join(" | ") + " |").join("\n");
+    }
+
+    function stripRtf(rtf) {
+      const win1251 = new TextDecoder("windows-1251");
+      // Удаляем служебные группы RTF с учётом вложенности фигурных скобок
+      let out = "";
+      let i = 0;
+      const skipGroups = new Set([
+        "fonttbl", "colortbl", "stylesheet", "info", "pict", "object",
+        "themedata", "colorschememapping", "datastore", "latentstyles", "header", "footer"
+      ]);
+
+      while (i < rtf.length) {
+        if (rtf[i] === "{") {
+          const peek = rtf.slice(i + 1, i + 32);
+          const m = peek.match(/^\\\*?\\?([a-zA-Z]+)/);
+          if (m && skipGroups.has(m[1])) {
+            let depth = 1;
+            i++;
+            while (i < rtf.length && depth > 0) {
+              if (rtf[i] === "\\") {
+                i += 2;
+                continue;
+              }
+              if (rtf[i] === "{") depth++;
+              else if (rtf[i] === "}") depth--;
+              i++;
+            }
+            continue;
+          }
+        }
+        out += rtf[i];
+        i++;
+      }
+
+      // Декодируем Unicode-последовательности \uN?
+      out = out.replace(/\\u(-?\d+)\??/g, (_, numStr) => {
+        let code = parseInt(numStr, 10);
+        if (code < 0) code += 65536;
+        return String.fromCharCode(code);
+      });
+
+      // Декодируем байты \'xx через Windows-1251 (целыми цепочками, чтобы сохранить корректность)
+      out = out.replace(/(?:\\'[0-9a-fA-F]{2})+/g, (seq) => {
+        const hexes = seq.match(/[0-9a-fA-F]{2}/g) || [];
+        const bytes = new Uint8Array(hexes.map(h => parseInt(h, 16)));
+        return win1251.decode(bytes);
+      });
+
+      return out
+        .replace(/\\par[d]?/g, "\n")
+        .replace(/\\line/g, "\n")
+        .replace(/\\tab/g, "\t")
+        .replace(/\\~/g, " ")
+        .replace(/\\-/g, "")
+        .replace(/\\[a-zA-Z]+-?\d* ?/g, "")
+        .replace(/\\([{}\\])/g, "$1")
+        .replace(/[{}]/g, "");
+    }
+
+    async function extractPdfText(buffer) {
+      if (window.pdfjsLib) {
+        try {
+          const pdf = await window.pdfjsLib.getDocument({ data: buffer.slice(0) }).promise;
+          const pages = [];
+          for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+            const page = await pdf.getPage(pageNum);
+            const content = await page.getTextContent();
+            let pageText = "";
+            let lastY = null;
+            for (const item of content.items) {
+              if (lastY !== null && Math.abs(item.transform[5] - lastY) > 5) {
+                pageText += "\n";
+              } else if (pageText && !pageText.endsWith(" ") && !pageText.endsWith("\n")) {
+                pageText += " ";
+              }
+              pageText += item.str;
+              lastY = item.transform[5];
+            }
+            if (pageText.trim()) {
+              pages.push(`--- Страница ${pageNum} ---\n${pageText.trim()}`);
+            }
+          }
+          if (pages.length > 0) {
+            return pages.join("\n\n");
+          }
+        } catch (err) {
+          // Если PDF.js worker недоступен (например, строгие ограничения file://), пробуем без фолбэка не падать
+          try {
+            const pdf = await window.pdfjsLib.getDocument({ data: buffer.slice(0), disableWorker: true }).promise;
+            const pages = [];
+            for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+              const page = await pdf.getPage(pageNum);
+              const content = await page.getTextContent();
+              const text = content.items.map(it => it.str).join(" ").trim();
+              if (text) pages.push(`--- Страница ${pageNum} ---\n${text}`);
+            }
+            if (pages.length > 0) return pages.join("\n\n");
+          } catch (innerErr) {
+            // Переход к базовому офлайн-извлечению ниже
+          }
+        }
+      }
+
+      // Базовый офлайн-фолбэк для несжатых текстовых потоков PDF
+      const rawLatin = new TextDecoder("latin1").decode(buffer);
+      const chunks = [];
+      const litRegex = /\(([^()\\]{2,})\)\s*Tj/g;
+      let m;
+      while ((m = litRegex.exec(rawLatin)) !== null) {
+        chunks.push(m[1]);
+      }
+      return chunks.join(" ");
+    }
+
+    async function readZipEntries(buffer) {
+      if (typeof DecompressionStream === "undefined") {
+        throw new Error("Ваш браузер не поддерживает DecompressionStream для чтения ZIP/Office файлов.");
+      }
+
+      const bytes = new Uint8Array(buffer);
+      const view = new DataView(buffer);
+
+      let eocdOffset = -1;
+      const minSearch = Math.max(0, bytes.length - 65560);
+      for (let i = bytes.length - 22; i >= minSearch; i--) {
+        if (view.getUint32(i, true) === 0x06054b50) {
+          eocdOffset = i;
+          break;
+        }
+      }
+      if (eocdOffset === -1) {
+        throw new Error("Некорректная структура Office-файла (ZIP-заголовок EOCD не найден).");
+      }
+
+      const totalEntries = view.getUint16(eocdOffset + 10, true);
+      const cdOffset = view.getUint32(eocdOffset + 16, true);
+      const entries = new Map();
+      const utf8Decoder = new TextDecoder("utf-8");
+
+      let ptr = cdOffset;
+      for (let i = 0; i < totalEntries; i++) {
+        if (ptr + 46 > bytes.length || view.getUint32(ptr, true) !== 0x02014b50) break;
+        const method = view.getUint16(ptr + 10, true);
+        const compSize = view.getUint32(ptr + 20, true);
+        const nameLen = view.getUint16(ptr + 28, true);
+        const extraLen = view.getUint16(ptr + 30, true);
+        const commentLen = view.getUint16(ptr + 32, true);
+        const localHeaderOffset = view.getUint32(ptr + 42, true);
+
+        const fileName = utf8Decoder.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+        entries.set(fileName, { method, compSize, localHeaderOffset });
+        ptr += 46 + nameLen + extraLen + commentLen;
+      }
+
+      async function getEntryText(fileName) {
+        const meta = entries.get(fileName);
+        if (!meta) return null;
+        const lOff = meta.localHeaderOffset;
+        if (lOff + 30 > bytes.length || view.getUint32(lOff, true) !== 0x04034b50) return null;
+        const lNameLen = view.getUint16(lOff + 26, true);
+        const lExtraLen = view.getUint16(lOff + 28, true);
+        const dataStart = lOff + 30 + lNameLen + lExtraLen;
+        const compData = bytes.subarray(dataStart, dataStart + meta.compSize);
+
+        let plainBytes;
+        if (meta.method === 0) {
+          plainBytes = compData;
+        } else if (meta.method === 8) {
+          const ds = new DecompressionStream("deflate-raw");
+          const stream = new Blob([compData]).stream().pipeThrough(ds);
+          const outBuf = await new Response(stream).arrayBuffer();
+          plainBytes = new Uint8Array(outBuf);
+        } else {
+          throw new Error("Неподдерживаемый метод сжатия ZIP: " + meta.method);
+        }
+        return utf8Decoder.decode(plainBytes);
+      }
+
+      return { entries, getEntryText };
+    }
+
+    function extractParagraphText(pNode) {
       let line = "";
-      for (const t of texts) {
-        line += t.textContent || "";
+      function walk(node) {
+        if (!node) return;
+        const local = node.localName;
+        if (local === "t") {
+          line += node.textContent || "";
+          return;
+        }
+        if (local === "tab") {
+          line += "\t";
+          return;
+        }
+        if (local === "br") {
+          line += "\n";
+          return;
+        }
+        if (node.childNodes) {
+          for (const child of node.childNodes) walk(child);
+        }
       }
-      if (line.trim()) {
-        lines.push(line.trim());
-      }
+      walk(pNode);
+      return line.trim();
     }
-    return lines.join("\n");
-  }
 
-  async function extractPptxText(buffer) {
-    const zip = await readZipEntries(buffer);
-    const slideNames = [];
-    for (const key of zip.entries.keys()) {
-      const match = key.match(/^ppt\/slides\/slide(\d+)\.xml$/i);
-      if (match) {
-        slideNames.push({ name: key, num: parseInt(match[1], 10) });
-      }
-    }
-    slideNames.sort((a, b) => a.num - b.num);
+    async function extractDocxText(buffer) {
+      const zip = await readZipEntries(buffer);
+      const xmlStr = await zip.getEntryText("word/document.xml");
+      if (!xmlStr) throw new Error("Внутри .docx не найден word/document.xml.");
 
-    const slidesOut = [];
-    for (const s of slideNames) {
-      const xmlStr = await zip.getEntryText(s.name);
-      if (!xmlStr) continue;
       const doc = new DOMParser().parseFromString(xmlStr, "application/xml");
       const paragraphs = doc.getElementsByTagNameNS("*", "p");
-      const slideLines = [];
+      const lines = [];
+
       for (const p of paragraphs) {
-        const texts = p.getElementsByTagNameNS("*", "t");
-        let line = "";
-        for (const t of texts) {
-          line += t.textContent || "";
+        const line = extractParagraphText(p);
+        if (line) lines.push(line);
+      }
+      return lines.join("\n");
+    }
+
+    async function extractPptxText(buffer) {
+      const zip = await readZipEntries(buffer);
+      const slideNames = [];
+      for (const key of zip.entries.keys()) {
+        const match = key.match(/^ppt\/slides\/slide(\d+)\.xml$/i);
+        if (match) slideNames.push({ name: key, num: parseInt(match[1], 10) });
+      }
+      slideNames.sort((a, b) => a.num - b.num);
+
+      const slidesOut = [];
+      for (const s of slideNames) {
+        const xmlStr = await zip.getEntryText(s.name);
+        if (!xmlStr) continue;
+        const doc = new DOMParser().parseFromString(xmlStr, "application/xml");
+        const paragraphs = doc.getElementsByTagNameNS("*", "p");
+        const slideLines = [];
+        for (const p of paragraphs) {
+          const line = extractParagraphText(p);
+          if (line) slideLines.push(line);
         }
-        if (line.trim()) slideLines.push(line.trim());
-      }
-      if (slideLines.length > 0) {
-        slidesOut.push(`--- Слайд ${s.num} ---\n${slideLines.join("\n")}`);
-      }
-    }
-    return slidesOut.join("\n\n");
-  }
 
-  async function extractXlsxText(buffer) {
-    const zip = await readZipEntries(buffer);
-    const sharedStrings = [];
-    const ssXml = await zip.getEntryText("xl/sharedStrings.xml");
-    if (ssXml) {
-      const ssDoc = new DOMParser().parseFromString(ssXml, "application/xml");
-      const siList = ssDoc.getElementsByTagNameNS("*", "si");
-      for (const si of siList) {
-        const tList = si.getElementsByTagNameNS("*", "t");
-        let str = "";
-        for (const t of tList) str += t.textContent || "";
-        sharedStrings.push(str);
-      }
-    }
-
-    const sheetNames = [];
-    for (const key of zip.entries.keys()) {
-      const match = key.match(/^xl\/worksheets\/sheet(\d+)\.xml$/i);
-      if (match) sheetNames.push({ name: key, num: parseInt(match[1], 10) });
-    }
-    sheetNames.sort((a, b) => a.num - b.num);
-
-    const outSheets = [];
-    for (const sh of sheetNames) {
-      const xmlStr = await zip.getEntryText(sh.name);
-      if (!xmlStr) continue;
-      const doc = new DOMParser().parseFromString(xmlStr, "application/xml");
-      const rows = doc.getElementsByTagNameNS("*", "row");
-      const tableLines = [];
-      for (const r of rows) {
-        const cells = r.getElementsByTagNameNS("*", "c");
-        const rowVals = [];
-        for (const c of cells) {
-          const type = c.getAttribute("t");
-          const vNode = c.getElementsByTagNameNS("*", "v")[0];
-          const isNode = c.getElementsByTagNameNS("*", "is")[0];
-          let val = "";
-          if (type === "s" && vNode) {
-            val = sharedStrings[parseInt(vNode.textContent, 10)] || "";
-          } else if (type === "inlineStr" && isNode) {
-            val = isNode.textContent || "";
-          } else if (vNode) {
-            val = vNode.textContent || "";
+        // Проверяем заметки докладчика, если есть
+        const notesXml = await zip.getEntryText(`ppt/notesSlides/notesSlide${s.num}.xml`);
+        const noteLines = [];
+        if (notesXml) {
+          const nDoc = new DOMParser().parseFromString(notesXml, "application/xml");
+          const nPars = nDoc.getElementsByTagNameNS("*", "p");
+          for (const p of nPars) {
+            const line = extractParagraphText(p);
+            if (line && !/^\d+$/.test(line)) noteLines.push(line);
           }
-          rowVals.push(val.trim());
         }
-        if (rowVals.some(v => v !== "")) {
-          tableLines.push("| " + rowVals.join(" | ") + " |");
+
+        if (slideLines.length > 0 || noteLines.length > 0) {
+          let block = `--- Слайд ${s.num} ---\n${slideLines.join("\n")}`;
+          if (noteLines.length > 0) {
+            block += `\n[Заметки]: ${noteLines.join(" ")}`;
+          }
+          slidesOut.push(block);
         }
       }
-      if (tableLines.length > 0) {
-        outSheets.push(`--- Лист ${sh.num} ---\n${tableLines.join("\n")}`);
+      return slidesOut.join("\n\n");
+    }
+
+    function excelColToIndex(ref) {
+      const m = (ref || "").match(/^([A-Z]+)/i);
+      if (!m) return -1;
+      let idx = 0;
+      const letters = m[1].toUpperCase();
+      for (let i = 0; i < letters.length; i++) {
+        idx = idx * 26 + (letters.charCodeAt(i) - 64);
       }
-    }
-    return outSheets.join("\n\n");
-  }
-
-  function toggleConnBox() {
-    const mode = document.getElementById("runMode").value;
-    document.getElementById("ollamaBox").style.display = mode === "ollama" ? "block" : "none";
-    document.getElementById("apiBox").style.display = mode === "api" ? "block" : "none";
-    document.getElementById("generateBtn").style.display = mode === "clipboard" ? "none" : "inline-flex";
-  }
-
-  function switchTab(tabId, btn) {
-    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-    document.getElementById(tabId).classList.add("active");
-    btn.classList.add("active");
-  }
-
-  function updateAll() {
-    const source = document.getElementById("sourceText").value.trim();
-    const questions = document.getElementById("seminarQuestions").value.trim();
-    const detail = parseInt(document.getElementById("detailSlider").value, 10);
-    const level = parseInt(document.getElementById("levelSlider").value, 10);
-
-    const approxTokens = Math.round(source.length / 3.2);
-    document.getElementById("charCounter").textContent = `${source.length} симв. (~${approxTokens} токенов)`;
-
-    const isLongDoc = source.length > 12000;
-    document.getElementById("longDocBadge").style.display = isLongDoc ? "inline-block" : "none";
-
-    document.getElementById("detailLabel").textContent = detailConfigs[detail].label;
-    document.getElementById("detailDesc").textContent = detailConfigs[detail].desc;
-    document.getElementById("levelLabel").textContent = levelConfigs[level].label;
-    document.getElementById("levelDesc").textContent = levelConfigs[level].desc;
-
-    const rules = [];
-    rules.push("- " + detailConfigs[detail].instruction);
-    rules.push("- " + levelConfigs[level].instruction);
-
-    if (isLongDoc) {
-      rules.push("- ОБРАБОТКА ДЛИННОГО ДОКУМЕНТА (ЗАЩИТА ОТ «ПОТЕРЯННОЙ СЕРЕДИНЫ»): Источник содержит большой объём текста. Сначала мысленно выдели все разделы/слайды/страницы (включая середину документа!) и равномерно отрази ключевые факты из каждого раздела, указывая в скобках номер страницы/слайда или название источника.");
+      return idx - 1;
     }
 
-    if (document.getElementById("optTables").checked) {
-      rules.push("- ТАБЛИЦЫ: Обязательно оформи сравнительные характеристики, этапы, критерии или свойства в виде наглядной Markdown-таблицы.");
-    } else {
-      rules.push("- ТАБЛИЦЫ: Не используй таблицы, оформляй материал структурированными списками и подзаголовками.");
+    async function extractXlsxText(buffer) {
+      const zip = await readZipEntries(buffer);
+      const sharedStrings = [];
+      const ssXml = await zip.getEntryText("xl/sharedStrings.xml");
+      if (ssXml) {
+        const ssDoc = new DOMParser().parseFromString(ssXml, "application/xml");
+        const siList = ssDoc.getElementsByTagNameNS("*", "si");
+        for (const si of siList) {
+          const tList = si.getElementsByTagNameNS("*", "t");
+          let str = "";
+          for (const t of tList) str += t.textContent || "";
+          sharedStrings.push(str);
+        }
+      }
+
+      const sheetNames = [];
+      for (const key of zip.entries.keys()) {
+        const match = key.match(/^xl\/worksheets\/sheet(\d+)\.xml$/i);
+        if (match) sheetNames.push({ name: key, num: parseInt(match[1], 10) });
+      }
+      sheetNames.sort((a, b) => a.num - b.num);
+
+      const outSheets = [];
+      for (const sh of sheetNames) {
+        const xmlStr = await zip.getEntryText(sh.name);
+        if (!xmlStr) continue;
+        const doc = new DOMParser().parseFromString(xmlStr, "application/xml");
+        const rows = doc.getElementsByTagNameNS("*", "row");
+        const tableLines = [];
+        for (const r of rows) {
+          const cells = r.getElementsByTagNameNS("*", "c");
+          const rowVals = [];
+          for (const c of cells) {
+            const colIdx = excelColToIndex(c.getAttribute("r"));
+            const type = c.getAttribute("t");
+            const vNode = c.getElementsByTagNameNS("*", "v")[0];
+            const isNode = c.getElementsByTagNameNS("*", "is")[0];
+            let val = "";
+            if (type === "s" && vNode) {
+              val = sharedStrings[parseInt(vNode.textContent, 10)] || "";
+            } else if (type === "inlineStr" && isNode) {
+              val = isNode.textContent || "";
+            } else if (type === "b" && vNode) {
+              val = vNode.textContent === "1" ? "ИСТИНА" : "ЛОЖЬ";
+            } else if (vNode) {
+              val = vNode.textContent || "";
+            }
+            val = val.replace(/\r?\n/g, " ").trim();
+            if (colIdx >= 0) {
+              while (rowVals.length < colIdx) rowVals.push("");
+              rowVals[colIdx] = val;
+            } else {
+              rowVals.push(val);
+            }
+          }
+          if (rowVals.some(v => v !== "")) {
+            tableLines.push("| " + rowVals.join(" | ") + " |");
+          }
+        }
+        if (tableLines.length > 0) {
+          outSheets.push(`--- Лист ${sh.num} ---\n${tableLines.join("\n")}`);
+        }
+      }
+      return outSheets.join("\n\n");
     }
 
-    if (document.getElementById("optExamples").checked) {
-      rules.push("- ПРИМЕРЫ: К каждому ключевому тезису или понятию приведи 1 конкретный, наглядный пример.");
+    function toggleConnBox() {
+      const mode = document.getElementById("runMode").value;
+      document.getElementById("ollamaBox").style.display = mode === "ollama" ? "block" : "none";
+      document.getElementById("apiBox").style.display = mode === "api" ? "block" : "none";
+      document.getElementById("generateBtn").style.display = mode === "clipboard" ? "none" : "inline-flex";
     }
 
-    if (document.getElementById("optProofs").checked) {
-      rules.push("- ДОКАЗАТЕЛЬСТВА И КВАНТОРЫ: Приводи точные математические/логические определения с использованием кванторов (∀, ∃) и разбивай доказательства на пронумерованные логические шаги (Дано → Идея → Шаги вывода → Вывод).");
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btn.classList.add("active");
     }
 
-    if (document.getElementById("optDates").checked) {
-      rules.push("- ТЕРМИНЫ И ДАТЫ: Выдели отдельный блок «Ключевые термины, имена и даты» с точными определениями из текста.");
-    }
+    function updateAll() {
+      const source = document.getElementById("sourceText").value.trim();
+      const questions = document.getElementById("seminarQuestions").value.trim();
+      const detail = parseInt(document.getElementById("detailSlider").value, 10);
+      const level = parseInt(document.getElementById("levelSlider").value, 10);
 
-    if (document.getElementById("optSeminar").checked && questions) {
-      rules.push("- ВОПРОСЫ СЕМИНАРА: В конце добавь раздел «Экспресс-ответы на вопросы семинара» и дай структурированный план ответа на каждый вопрос из блока <вопросы_семинара>.");
-    }
+      const charLen = source.length;
+      const approxTokens = Math.round(charLen / 3.2);
+      document.getElementById("charCounter").textContent =
+        `${charLen.toLocaleString("ru-RU")} симв. (~${approxTokens.toLocaleString("ru-RU")} токенов)`;
 
-    if (document.getElementById("optStrict").checked) {
-      rules.push("- АНТИ-ГАЛЛЮЦИНАЦИИ: Опирайся ТОЛЬКО на факты, формулы и даты из блока <источник>. Ничего не додумывай от себя. Если в источнике нет ответа на вопрос семинара, прямо напиши: «В загруженном источнике данных для ответа нет — требуется дополнительный источник».");
-    }
+      const isLongDoc = charLen > LONG_DOC_THRESHOLD;
+      document.getElementById("longDocBadge").style.display = isLongDoc ? "inline-block" : "none";
+      document.getElementById("longDocBanner").classList.toggle("visible", isLongDoc);
 
-    const extra = document.getElementById("extraWish").value.trim();
-    if (extra) {
-      rules.push("- ДОПОЛНИТЕЛЬНОЕ ПОЖЕЛАНИЕ СТУДЕНТА: " + extra);
-    }
+      document.getElementById("detailLabel").textContent = detailConfigs[detail].label;
+      document.getElementById("detailDesc").textContent = detailConfigs[detail].desc;
+      document.getElementById("levelLabel").textContent = levelConfigs[level].label;
+      document.getElementById("levelDesc").textContent = levelConfigs[level].desc;
 
-    const sourceBlock = source || "[ЗАГРУЗИТЕ ФАЙЛЫ (PDF / DOCX / PPTX / XLSX / TXT) ИЛИ ВСТАВЬТЕ ТЕКСТ СЛЕВА]";
-    const questionsBlock = questions ? `\n<вопросы_семинара>\n${questions}\n</вопросы_семинара>\n` : "";
+      const rules = [
+        "- " + detailConfigs[detail].instruction,
+        "- " + levelConfigs[level].instruction
+      ];
 
-    const fullPrompt = `Ты — методист-репетитор университетского уровня. Твоя задача — подготовить индивидуальный учебный конспект и шпаргалку к семинару строго по заданным параметрам и источникам.
+      if (isLongDoc) {
+        rules.push("- ОБРАБОТКА ДЛИННОГО ДОКУМЕНТА (ЗАЩИТА ОТ «ПОТЕРЯННОЙ СЕРЕДИНЫ»): Объём источника превышает 12 000 символов. Перед написанием конспекта выдели все разделы, слайды, страницы и блоки «=== ИСТОЧНИК N ===» (обязательно включая середину документа!). Равномерно отрази ключевые факты из каждого раздела и указывай в скобках номер источника, страницы или слайда.");
+      }
 
-### Параметры формирования конспекта:
+      if (document.getElementById("optTables").checked) {
+        rules.push("- НАГЛЯДНЫЕ ТАБЛИЦЫ: Обязательно оформи сравнения, этапы, критерии или свойства в виде Markdown-таблицы.");
+      } else {
+        rules.push("- НАГЛЯДНЫЕ ТАБЛИЦЫ: Не используй таблицы, оформляй материал заголовками и списками.");
+      }
+
+      if (document.getElementById("optExamples").checked) {
+        rules.push("- ПРИМЕРЫ: К каждому ключевому тезису приведи 1 конкретный, понятный пример.");
+      }
+
+      if (document.getElementById("optProofs").checked) {
+        rules.push("- ДОКАЗАТЕЛЬСТВА И КВАНТОРЫ (ПРИОРИТЕТ НАД УПРОЩЕНИЕМ): Даже в режиме объяснения «на пальцах» обязательно сохраняй строгую математическую/логическую запись с кванторами (∀, ∃), точным порядком символов и индексов. Не подменяй формулы разговорным пересказом: сначала дай интуитивную аналогию, затем точную формулу и пронумерованные шаги доказательства (Дано → Идея → Шаги вывода → Вывод).");
+      }
+
+      if (document.getElementById("optDates").checked) {
+        rules.push("- ДАТЫ И ТЕРМИНЫ: Выдели отдельный блок «Ключевые даты, имена и термины».");
+      }
+
+      if (document.getElementById("optSeminar").checked && questions) {
+        rules.push("- ВОПРОСЫ СЕМИНАРА: В конце добавь раздел «Разбор вопросов семинара» с опорным планом ответа на каждый вопрос из блока <вопросы_семинара>.");
+      }
+
+      if (document.getElementById("optStrict").checked) {
+        rules.push("- СТРОГО ПО ИСТОЧНИКУ: Опирайся ТОЛЬКО на факты, формулы и даты из блока <источник>. Ничего не додумывай от себя. Если в тексте нет ответа на вопрос семинара, прямо напиши: «В загруженном источнике данных для ответа нет — требуется дополнительный источник».");
+      }
+
+      const extra = document.getElementById("extraWish").value.trim();
+      if (extra) {
+        rules.push("- ИНДИВИДУАЛЬНОЕ ПОЖЕЛАНИЕ: " + extra);
+      }
+
+      const sourceBlock = source || "[ЗАГРУЗИТЕ ФАЙЛЫ (PDF / DOCX / PPTX / XLSX / RTF / HTML / MD / CSV / TXT) ИЛИ ВСТАВЬТЕ ТЕКСТ СЛЕВА]";
+      const questionsBlock = questions ? `\n<вопросы_семинара>\n${questions}\n</вопросы_семинара>\n` : "";
+
+      const fullPrompt = `Ты — методист-репетитор университетского уровня. Подготовь структурированный учебный конспект к семинару строго по заданным параметрам и источникам.
+
+### Требования к конспекту:
 ${rules.join("\n")}
 
-### Формат ответа:
-Используй чистый Markdown: чёткие заголовки (##, ###), жирный шрифт для ключевых понятий, списки и таблицы (если включены). Не пиши пустых вступлений вроде «Конечно, вот ваш конспект» — сразу переходи к содержанию.
+### Формат вывода:
+Используй чистый Markdown: заголовки (##, ###), жирный шрифт для ключевых понятий, списки и таблицы (если включены). Начинай сразу с содержания без вступительных фраз.
 
 <источник>
 ${sourceBlock}
 </источник>
 ${questionsBlock}`;
 
-    document.getElementById("compiledPrompt").textContent = fullPrompt;
+      document.getElementById("compiledPrompt").textContent = fullPrompt;
 
-    const trainerText = `РОЛЬ: Ты — строгий, но доброжелательный преподаватель-экзаменатор на семинаре в университете.
-ЗАДАЧА: Проверить мою готовность к семинару по конспекту и вопросам ниже.
-ИСТОЧНИКИ: Опирайся ТОЛЬКО на прикреплённый конспект в тегах <конспект>.
+      // Обновление инструкции для вкладки «Шаг 3: ИИ-экзаменатор»
+      const readyNotes = document.getElementById("rawResultInput").value.trim();
+      const syncBadge = document.getElementById("trainerSyncBadge");
+      if (readyNotes) {
+        syncBadge.textContent = `Конспект подставлен (${readyNotes.length.toLocaleString("ru-RU")} симв.)`;
+        syncBadge.className = "sync-badge ready";
+      } else {
+        syncBadge.textContent = "Ожидание конспекта из Шага 2Б";
+        syncBadge.className = "sync-badge";
+      }
 
-ПРАВИЛА ПРОВЕДЕНИЯ ТРЕНИРОВКИ:
-1. Задавай вопросы ПО ОДНОМУ и жди моего ответа. Не пиши все вопросы сразу.
-2. Задай 5 вопросов разного типа:
-   - 2 базовых вопроса на понимание терминов/дат/определений;
-   - 2 вопроса на причинно-следственные связи, сравнение или логику доказательства;
-   - 1 вопрос-ловушку на внимательность к деталям источника.
-3. После каждого моего ответа оцени его (верно / частично / неверно), укажи, что именно я упустил со ссылкой на конспект, и только потом переходи к следующему вопросу.
-4. В конце выстави итоговый балл от 0 до 10 и напиши список тем, которые нужно повторить перед парой.
-5. ЗАПРЕТ: Если я спрашиваю о факте, которого нет в конспекте, честно ответь: «В твоём конспекте этого нет — проверь по первоисточнику».
+      const trainerQuestionsBlock = questions
+        ? `\n<вопросы_семинара>\n${questions}\n</вопросы_семинара>`
+        : "";
+
+      const trainerText = `РОЛЬ: Ты — строгий, но доброжелательный преподаватель-экзаменатор на университетском семинаре.
+ЗАДАЧА: Проверить мою готовность к семинару по конспекту ниже.
+ЕДИНСТВЕННЫЙ ИСТОЧНИК: Опирайся ТОЛЬКО на текст внутри тегов <конспект>.
+
+ПРАВИЛА ПРОВЕДЕНИЯ ОПРОСА:
+1. Задай ровно 5 вопросов СТРОГО ПО ОДНОМУ и жди моего ответа. Не выводи все вопросы списком сразу.
+2. Структура 5 вопросов:
+   - 2 базовых вопроса на знание терминов, дат и точных определений;
+   - 2 вопроса на причинно-следственные связи, сравнение или шаги доказательства;
+   - 1 вопрос-ловушка на внимательность к деталям и ограничениям источника.
+3. После каждого моего ответа:
+   - оцени ответ (верно / частично верно / неверно);
+   - подробно разбери ошибки и укажи, что именно я упустил со ссылкой на конкретный фрагмент конспекта;
+   - только после разбора задавай следующий вопрос.
+4. После 5-го ответа выставь итоговую оценку от 0 до 10 и перечисли темы/пункты из конспекта, которые стоит повторить перед парой.
+5. ЖЁСТКИЙ ЗАПРЕТ ОТВЕЧАТЬ ВНЕ КОНСПЕКТА: Если я задаю вопрос о факте, дате или формуле, которых нет в <конспект>, прямо ответь: «В твоём конспекте этого нет — проверь по первоисточнику».
 
 <конспект>
-${document.getElementById("rawResultInput").value.trim() || "[ВСТАВЬТЕ СЮДА ГОТОВЫЙ КОНСПЕКТ, ПОЛУЧЕННЫЙ НА ШАГЕ 2]"}
-</конспект>
-${questionsBlock}`;
+${readyNotes || "[ВСТАВЬТЕ ГОТОВЫЙ КОНСПЕКТ ВО ВКЛАДКЕ «ШАГ 2Б» — ОН ПОДСТАВИТСЯ СЮДА АВТОМАТИЧЕСКИ]"}
+</конспект>${trainerQuestionsBlock}`;
 
-    document.getElementById("trainerPrompt").textContent = trainerText;
-  }
-
-  function showStatus(boxId, text, type) {
-    const box = document.getElementById(boxId);
-    box.textContent = text;
-    box.className = "status-msg " + type;
-  }
-
-  function copyPrompt() {
-    const text = document.getElementById("compiledPrompt").textContent;
-    navigator.clipboard.writeText(text).then(() => {
-      showStatus("statusBox", "Промпт скопирован! Откройте ChatGPT, Gemini, Claude, DeepSeek, Grok или GigaChat, вставьте (Ctrl+V) и отправьте.", "ok");
-    }).catch(() => {
-      showStatus("statusBox", "Не удалось скопировать автоматически — выделите текст в чёрном окне и нажмите Ctrl+C.", "warn");
-    });
-  }
-
-  function copyTrainerPrompt() {
-    const text = document.getElementById("trainerPrompt").textContent;
-    navigator.clipboard.writeText(text).then(() => {
-      showStatus("trainerStatus", "Инструкция ИИ-экзаменатора скопирована! Вставьте её в новый чат или в конструктор ассистента.", "ok");
-    });
-  }
-
-  async function runModel() {
-    const mode = document.getElementById("runMode").value;
-    const prompt = document.getElementById("compiledPrompt").textContent;
-
-    if (!document.getElementById("sourceText").value.trim()) {
-      showStatus("statusBox", "Сначала загрузите файл или вставьте текст лекции слева.", "warn");
-      return;
+      document.getElementById("trainerPrompt").textContent = trainerText;
     }
 
-    showStatus("statusBox", "Генерация конспекта... Подождите несколько секунд.", "info");
-
-    try {
-      let answer = "";
-      if (mode === "ollama") {
-        const url = document.getElementById("ollamaUrl").value.trim();
-        const model = document.getElementById("ollamaModel").value.trim();
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            model: model,
-            messages: [{ role: "user", content: prompt }],
-            stream: false
-          })
-        });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        answer = data.message ? data.message.content : (data.response || "");
-      } else if (mode === "api") {
-        const url = document.getElementById("apiUrl").value.trim();
-        const model = document.getElementById("apiModel").value.trim();
-        const key = document.getElementById("apiKey").value.trim();
-        if (!key) {
-          showStatus("statusBox", "Укажите API-ключ в поле выше или выберите режим «Без ключей».", "warn");
-          return;
-        }
-        const res = await fetch(url, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": "Bearer " + key
-          },
-          body: JSON.stringify({
-            model: model,
-            messages: [{ role: "user", content: prompt }]
-          })
-        });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        answer = data.choices[0].message.content;
-      }
-
-      document.getElementById("rawResultInput").value = answer;
-      renderMarkdownResult();
-      updateAll();
-      showStatus("statusBox", "Готово! Конспект сформирован и открыт во вкладке «Шаг 2Б: Готовый конспект».", "ok");
-      const resTabBtn = document.querySelectorAll(".tab-btn")[1];
-      switchTab("tabResult", resTabBtn);
-    } catch (err) {
-      showStatus(
-        "statusBox",
-        `Ошибка подключения (${err.message}). Проверьте, запущена ли локальная модель (Ollama) / верен ли ключ, или нажмите «Скопировать промпт в буфер» и вставьте в любую нейросеть ниже.`,
-        "warn"
-      );
-    }
-  }
-
-  function escapeHtml(str) {
-    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  }
-
-  function renderMarkdownResult() {
-    const raw = document.getElementById("rawResultInput").value;
-    const container = document.getElementById("renderedResult");
-    if (!raw.trim()) {
-      container.innerHTML = '<span style="color:var(--text-muted);">Здесь появится отформатированный конспект с таблицами и структурой...</span>';
-      return;
+    function showStatus(boxId, text, type) {
+      const box = document.getElementById(boxId);
+      box.textContent = text;
+      box.className = "status-msg " + type;
     }
 
-    const lines = raw.split(/\r?\n/);
-    let html = "";
-    let inTable = false;
-    let inList = false;
-
-    for (let i = 0; i < lines.length; i++) {
-      let line = lines[i].trim();
-
-      if (line.startsWith("|") && line.endsWith("|")) {
-        if (inList) { html += "</ul>"; inList = false; }
-        const cells = line.slice(1, -1).split("|").map(c => c.trim());
-        if (cells.every(c => /^[-:]+$/.test(c))) continue;
-        if (!inTable) {
-          html += "<table><thead><tr>" + cells.map(c => `<th>${formatInline(escapeHtml(c))}</th>`).join("") + "</tr></thead><tbody>";
-          inTable = true;
-        } else {
-          html += "<tr>" + cells.map(c => `<td>${formatInline(escapeHtml(c))}</td>`).join("") + "</tr>";
-        }
-        continue;
-      } else if (inTable) {
-        html += "</tbody></table>";
-        inTable = false;
-      }
-
-      if (/^[-*•]\s+/.test(line) || /^\d+\.\s+/.test(line)) {
-        if (!inList) { html += "<ul>"; inList = true; }
-        const itemText = line.replace(/^([-*•]|\d+\.)\s+/, "");
-        html += `<li>${formatInline(escapeHtml(itemText))}</li>`;
-        continue;
-      } else if (inList) {
-        html += "</ul>";
-        inList = false;
-      }
-
-      if (line.startsWith("### ")) {
-        html += `<h3>${formatInline(escapeHtml(line.slice(4)))}</h3>`;
-      } else if (line.startsWith("## ")) {
-        html += `<h2>${formatInline(escapeHtml(line.slice(3)))}</h2>`;
-      } else if (line.startsWith("# ")) {
-        html += `<h2>${formatInline(escapeHtml(line.slice(2)))}</h2>`;
-      } else if (line === "") {
-        html += "<br>";
+    function copyTextWithFallback(text, statusId, okMessage) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text)
+          .then(() => showStatus(statusId, okMessage, "ok"))
+          .catch(() => fallbackCopy(text, statusId, okMessage));
       } else {
-        html += `<p style="margin-bottom:6px;">${formatInline(escapeHtml(line))}</p>`;
+        fallbackCopy(text, statusId, okMessage);
       }
     }
 
-    if (inTable) html += "</tbody></table>";
-    if (inList) html += "</ul>";
-    container.innerHTML = html;
+    function fallbackCopy(text, statusId, okMessage) {
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      temp.style.position = "fixed";
+      temp.style.opacity = "0";
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        const ok = document.execCommand("copy");
+        if (ok) {
+          showStatus(statusId, okMessage, "ok");
+        } else {
+          showStatus(statusId, "Не удалось скопировать автоматически — выделите текст вручную и нажмите Ctrl+C.", "warn");
+        }
+      } catch (e) {
+        showStatus(statusId, "Не удалось скопировать автоматически — выделите текст вручную и нажмите Ctrl+C.", "warn");
+      }
+      document.body.removeChild(temp);
+    }
+
+    function copyPrompt() {
+      const text = document.getElementById("compiledPrompt").textContent;
+      copyTextWithFallback(text, "statusBox", "Промпт скопирован! Вставьте его (Ctrl+V) в выбранный чат ниже.");
+    }
+
+    function copyTrainerPrompt() {
+      const text = document.getElementById("trainerPrompt").textContent;
+      copyTextWithFallback(text, "trainerStatus", "Инструкция ИИ-экзаменатора скопирована! Вставьте её в новый чат.");
+    }
+
+    async function runModel() {
+      const mode = document.getElementById("runMode").value;
+      const prompt = document.getElementById("compiledPrompt").textContent;
+      const genBtn = document.getElementById("generateBtn");
+
+      if (!document.getElementById("sourceText").value.trim()) {
+        showStatus("statusBox", "Сначала загрузите файлы или вставьте текст лекции слева.", "warn");
+        return;
+      }
+
+      genBtn.disabled = true;
+      showStatus("statusBox", "Отправляю запрос и жду ответ модели...", "info");
+
+      try {
+        let answer = "";
+        if (mode === "ollama") {
+          const url = document.getElementById("ollamaUrl").value.trim();
+          const model = document.getElementById("ollamaModel").value.trim();
+          if (!/^https?:\/\//i.test(url)) throw new Error("Адрес Ollama должен начинаться с http:// или https://");
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              model: model,
+              messages: [{ role: "user", content: prompt }],
+              stream: false
+            })
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          answer = (data.message && data.message.content) ? data.message.content : (data.response || "");
+        } else if (mode === "api") {
+          const url = document.getElementById("apiUrl").value.trim();
+          const model = document.getElementById("apiModel").value.trim();
+          const key = document.getElementById("apiKey").value.trim();
+          if (!/^https?:\/\//i.test(url)) throw new Error("Endpoint URL должен начинаться с http:// или https://");
+          if (!key) {
+            showStatus("statusBox", "Укажите API-ключ в поле выше или переключитесь на режим «Без ключей».", "warn");
+            genBtn.disabled = false;
+            return;
+          }
+          const res = await fetch(url, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": "Bearer " + key
+            },
+            body: JSON.stringify({
+              model: model,
+              messages: [{ role: "user", content: prompt }]
+            })
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          if (!data.choices || !data.choices[0] || !data.choices[0].message) {
+            throw new Error("Неожиданный формат ответа от API");
+          }
+          answer = data.choices[0].message.content;
+        }
+
+        if (!answer.trim()) throw new Error("Модель вернула пустой ответ");
+
+        document.getElementById("rawResultInput").value = answer;
+        renderMarkdownResult();
+        showStatus("statusBox", "Готово! Конспект получен, отформатирован во вкладке «Шаг 2Б» и подставлен в «Шаг 3».", "ok");
+        const resTabBtn = document.querySelectorAll(".tab-btn")[1];
+        switchTab("tabResult", resTabBtn);
+      } catch (err) {
+        const extraHint = mode === "ollama"
+          ? " Проверьте, запущена ли Ollama (localhost:11434) и разрешён ли CORS (OLLAMA_ORIGINS)."
+          : " Проверьте Endpoint URL, название модели и API-ключ.";
+        showStatus(
+          "statusBox",
+          `Ошибка подключения (${err.message}).${extraHint} Вы всегда можете скопировать промпт в буфер и отправить его вручную.`,
+          "err"
+        );
+      } finally {
+        genBtn.disabled = false;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatInline(text) {
+      return text
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*\n]+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/(^|[\s(])\*([^\s*](?:[^*\n]*?[^\s*])?)\*(?=[\s.,;:!?)\u2014-]|$)/g, "$1<em>$2</em>");
+    }
+
+    function renderMarkdownResult() {
+      const raw = document.getElementById("rawResultInput").value;
+      const container = document.getElementById("renderedResult");
+      if (!raw.trim()) {
+        container.innerHTML = '<span style="color: var(--text-muted);">Здесь появится отформатированный конспект...</span>';
+        updateAll();
+        return;
+      }
+
+      const lines = raw.split(/\r?\n/);
+      let html = "";
+      let inTable = false;
+      let listTag = null;
+
+      function closeList() {
+        if (listTag) {
+          html += `</${listTag}>`;
+          listTag = null;
+        }
+      }
+
+      function closeTable() {
+        if (inTable) {
+          html += "</tbody></table>";
+          inTable = false;
+        }
+      }
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+
+        if (line.startsWith("|") && line.endsWith("|") && line.length > 2) {
+          closeList();
+          const cells = line.slice(1, -1).split("|").map(c => c.trim());
+          if (cells.every(c => /^:?-{2,}:?$/.test(c))) continue;
+          if (!inTable) {
+            html += "<table><thead><tr>" + cells.map(c => `<th>${formatInline(escapeHtml(c))}</th>`).join("") + "</tr></thead><tbody>";
+            inTable = true;
+          } else {
+            html += "<tr>" + cells.map(c => `<td>${formatInline(escapeHtml(c))}</td>`).join("") + "</tr>";
+          }
+          continue;
+        } else {
+          closeTable();
+        }
+
+        if (/^[-*•]\s+/.test(line)) {
+          if (listTag !== "ul") {
+            closeList();
+            html += "<ul>";
+            listTag = "ul";
+          }
+          html += `<li>${formatInline(escapeHtml(line.replace(/^[-*•]\s+/, "")))}</li>`;
+          continue;
+        }
+
+        if (/^\d+\.\s+/.test(line)) {
+          if (listTag !== "ol") {
+            closeList();
+            html += "<ol>";
+            listTag = "ol";
+          }
+          html += `<li>${formatInline(escapeHtml(line.replace(/^\d+\.\s+/, "")))}</li>`;
+          continue;
+        }
+
+        closeList();
+
+        if (line.startsWith("### ")) {
+          html += `<h3>${formatInline(escapeHtml(line.slice(4)))}</h3>`;
+        } else if (line.startsWith("## ")) {
+          html += `<h2>${formatInline(escapeHtml(line.slice(3)))}</h2>`;
+        } else if (line.startsWith("# ")) {
+          html += `<h2>${formatInline(escapeHtml(line.slice(2)))}</h2>`;
+        } else if (line === "") {
+          html += "<div style='height:8px;'></div>";
+        } else {
+          html += `<p style="margin-bottom:6px;">${formatInline(escapeHtml(line))}</p>`;
+        }
+      }
+
+      closeTable();
+      closeList();
+      container.innerHTML = html;
+      updateAll();
+    }
+
+    function downloadMarkdown() {
+      const content = document.getElementById("rawResultInput").value.trim() || document.getElementById("compiledPrompt").textContent;
+      const blob = new Blob([content], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "konspekt_seminara.md";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
     updateAll();
-  }
-
-  function formatInline(text) {
-    return text
-      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-      .replace(/\*(.+?)\*/g, "<em>$1</em>")
-      .replace(/`(.+?)`/g, "<code style='background:#e9eef8;padding:1px 4px;border-radius:4px;'>$1</code>");
-  }
-
-  function downloadMarkdown() {
-    const content = document.getElementById("rawResultInput").value.trim() || document.getElementById("compiledPrompt").textContent;
-    const blob = new Blob([content], { type: "text/markdown;charset=utf-8" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "konspekt_seminara.md";
-    a.click();
-  }
-
-  updateAll();
-</script>
+  </script>
 </body>
 </html>
